@@ -323,6 +323,24 @@ El webhook depende de que un request HTTP entrante llegue limpio hasta `DeployCo
 
 En el peor caso (webhook bloqueado), el deploy tarda máximo 5 minutos en vez de quedar colgado indefinidamente sin que nadie lo note.
 
+## Deploy con migraciones: procedimiento seguro
+
+Probado el 2026-12-28. En producción hay datos reales: antes de mandar migraciones, backup y ensayo.
+
+1. **Backup** de la base y de `storage/app` (los archivos subidos no están en git), guardado fuera del repo y en **dos discos**. Verificar con `sha256sum` contra el servidor.
+2. **Ensayo**: restaurar el dump en una base local temporal, correr `php artisan migrate`, comparar cada tabla sobre sus columnas originales y borrar la base.
+3. **Tests** (`php artisan test`) y `npm run build`; commitear `public/build`.
+4. **Push a `main`**: dispara el deploy.
+5. **Verificar**: commit desplegado, `migrate:status`, conteos, respuesta HTTP de las páginas y assets, y `storage/logs/laravel.log`.
+
+### Cosas a saber
+
+- **Todo push a `main` despliega**, incluso si solo cambia documentación.
+- En una sesión SSH no interactiva, `php` es la versión 7.2. Usar `/opt/cpanel/ea-php84/root/usr/bin/php`.
+- El script hace `git reset --hard` y `git clean -fd`: se pierde cualquier archivo no versionado ni ignorado dentro de `app/` (incluido `error_log`).
+- Producción usa MariaDB 10.11. El dump empieza con una línea `/*M!999999\- enable the sandbox mode */` que hay que quitar para restaurarlo en MySQL.
+- Las migraciones deben ser aditivas. No hay rollback automático: para volver atrás, `git revert` y, si hizo falta tocar datos, restaurar el backup.
+
 ## Troubleshooting
 
 ### El workflow muestra "success" pero los cambios no llegan a producción

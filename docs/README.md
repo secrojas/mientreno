@@ -116,6 +116,13 @@ php artisan serve
 - Formatos de URL y tokens
 - Flujos de registro
 
+### `SALUD_MEDICA.md`
+**Qué es**: Guía del módulo de salud y del foco de perfil.
+
+**Cuándo leerlo**:
+- Antes de tocar estudios, órdenes, turnos o profesionales
+- Para comparar fechas y horas de turnos
+
 ### `WORKOUTS.md`
 **Qué es**: Documentación completa del sistema de entrenamientos.
 
@@ -406,5 +413,5 @@ El objetivo es crear una herramienta que:
 
 ---
 
-**Última actualización**: 2025-12-11
+**Última actualización**: 2026-12-28
 **Versión del proyecto**: 0.2.0 (Fase 1 Completada - MVP Workouts)

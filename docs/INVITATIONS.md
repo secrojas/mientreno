@@ -12,7 +12,7 @@ MiEntreno soporta dos tipos de usuarios:
 ### Registro Individual
 
 1. El usuario accede a `/register`
-2. Completa el formulario (nombre, email, password, rol)
+2. Completa el formulario (nombre, email, password, foco del perfil y, si corresponde, la casilla de coach)
 3. Se crea con `business_id = null`
 4. Puede usar la app de forma individual
 
@@ -33,44 +33,26 @@ MiEntreno soporta dos tipos de usuarios:
 php artisan invitation:generate {business_slug}
 ```
 
-**Ejemplo:**
-```bash
-php artisan invitation:generate demo
-```
-
-**Output:**
-```
-✅ Token de invitación generado para: Demo Business
-
-Link de invitación:
-http://localhost/register?invitation=YnVzaW5lc3M6MQ==
-
-Comparte este link con nuevos miembros para que se registren automáticamente en tu grupo.
-```
+El comando imprime el link completo (`/register?invitation=TOKEN`). El link usa la URL y la clave del entorno donde se ejecuta: para invitar a producción hay que generarlo **en producción**.
 
 ### Opción 2: Desde Código PHP
 
 ```php
-use App\Http\Controllers\Auth\v1\RegisterController;
+use App\Support\InvitationToken;
 
-$businessId = 1; // ID del business
-$token = RegisterController::generateInvitationToken($businessId);
-$url = url("/register?invitation={$token}");
-
-// Ahora puedes enviar $url por email, WhatsApp, etc.
+$url = url('/register?invitation='.InvitationToken::for($business->id));
 ```
 
 ## Formato del Token
 
-Los tokens son simples y seguros:
-- Base64 encode de: `business:{business_id}`
-- Ejemplo: `business:1` → `YnVzaW5lc3M6MQ==`
+`{business_id}.{firma}`, donde la firma es un HMAC-SHA256 (32 caracteres) calculado con `APP_KEY`.
 
-**Ventajas:**
-- Fácil de generar y decodificar
-- No expone el business_id directamente
-- Liviano (no requiere tabla de tokens)
-- No expira (puede reutilizarse)
+- No se puede fabricar ni modificar sin la clave de la aplicación
+- No requiere tabla de tokens
+- No expira y puede reutilizarse
+- El `business_id` es visible en el link; lo que se protege es su autenticidad
+
+> Cambiado el 2026-12-28. El formato anterior (`base64("business:{id}")`) se podía falsificar. Los links viejos ya no funcionan: hay que generarlos de nuevo.
 
 ## Casos de Uso
 
@@ -91,15 +73,16 @@ Un usuario individual puede posteriormente ser agregado a un business por un adm
 
 ## Validaciones
 
-- El token debe ser válido (decodificable)
-- El business_id debe existir
-- El email debe ser único globalmente (no puede haber dos usuarios con el mismo email, aunque estén en diferentes business)
+- Un token inválido o alterado rechaza el registro con un mensaje de error
+- El business debe tener cupo de alumnos según su plan
+- El email debe ser único
 
 ## Seguridad
 
-- Los tokens no expiran por diseño (son reutilizables)
-- Un token comprometido solo permite registros en ese business específico
-- Para invalidar un token, se requeriría cambiar el business_id (no implementado aún)
+- Los tokens son reutilizables: quien tenga el link puede registrarse en ese business
+- Hoy no se puede invalidar un link puntual. Cambiar `APP_KEY` invalida todos, pero también las sesiones y cualquier dato cifrado, así que no es una opción práctica
+
+---
 
 ## Roadmap Futuro
 
@@ -113,4 +96,4 @@ Un usuario individual puede posteriormente ser agregado a un business por un adm
 
 ---
 
-**Última actualización**: 2025-12-11
+**Última actualización**: 2026-12-28

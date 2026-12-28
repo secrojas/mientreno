@@ -9,12 +9,39 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 ## [Unreleased]
 
 ### Pendiente
+- Controles médicos periódicos (recordatorios)
+- Credencial de obra social a pantalla completa
+- La fecha límite de las indicaciones usa `today()` en UTC en vez de la zona local
 - Integración con pasarela de pagos (Stripe/PayPal)
 - Corregir test de RegistrationTest fallido
 - Implementar tests para Controllers restantes
 - Agregar índices de base de datos para optimización
 - Implementar Redis para cache distribuido
 - Integración con Strava (OAuth + sync de actividades)
+
+---
+
+## [2026-12-28] - Foco de perfil y Salud Médica 🧭
+
+### ✨ Agregado
+- **Foco de perfil**: al registrarse se elige "Quiero entrenar" o "Quiero ordenar mi salud"; se puede cambiar en el perfil. Cambia el dashboard y el orden del menú, sin quitar acceso a ninguna sección
+- Dashboard de salud (próximos turnos, turnos sin completar, vencimientos, certificado de aptitud, últimos estudios y órdenes) y franja resumen de salud en el dashboard de entrenamiento
+- **Agenda de profesionales** (`/salud/medicos`): ficha con varias especialidades, estado (Me atiendo / Me interesa / Ya no voy), matrícula, WhatsApp, web, "quién lo recomendó" y ficha de detalle con turnos, estudios y órdenes
+- **Lugares de atención** por profesional: dirección, horarios, modalidad, forma de pedir turno, cobertura (con fecha de verificación y aviso si cambiaste de obra social) y valor de consulta
+- **Preparar consulta** (`/salud/turnos/{turno}/preparar`): preguntas para el médico, selección de estudios, resumen de entrenamientos opcional y link compartible por 7 días
+
+### 🔧 Cambiado
+- El rol coach ya no se elige como `role` en el registro: hay una casilla aparte
+- Los links de invitación ahora van **firmados**. Los generados antes dejan de funcionar
+
+### 🐛 Corregido
+- La hora de los turnos se comparaba contra UTC; ahora usa `app.local_timezone` (`APP_LOCAL_TIMEZONE`, por defecto Buenos Aires)
+
+### 🔒 Seguridad
+- El token de invitación era `base64("business:{id}")`, falsificable por cualquiera. Ahora es `{id}.{firma HMAC}` con la clave de la app
+
+### 🗄️ Base de datos
+- `users.focus`; campos de agenda en `doctors`; tabla `doctor_locations` (con backfill de especialidad y dirección); `medical_appointments.questions`; `medical_document_groups.medical_appointment_id`
 
 ---
 

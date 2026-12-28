@@ -1,12 +1,12 @@
 # MiEntreno - Estado del Proyecto
 
 **Fecha de inicio**: Noviembre 2025
-**Stack**: Laravel 11.x
+**Stack**: Laravel 12.x
 **Concepto**: Aplicación de registro y análisis de entrenamientos de running que mezcla el mundo del desarrollo con el running.
 
 ---
 
-## Estado Actual (2026-09-28)
+## Estado Actual (2026-12-28)
 
 ### ✨ FASE 2 COMPLETADA - Races & Goals ✅
 ### ✨ UX IMPROVEMENTS COMPLETADAS ✅
@@ -26,6 +26,11 @@
 ### ✨ SALUD MÉDICA — Entrenamientos en Reporte de Estudios ✅ (2026-09-25)
 ### ✨ SALUD MÉDICA — Turnos Médicos con Indicaciones y Pendientes ✅ (2026-09-28)
 ### ✨ LANDING V3 + ZAPATILLAS — Km por par, vida útil y alertas ✅ (2026-09-28)
+### ✨ FOCO DE PERFIL + AGENDA DE PROFESIONALES + PREPARAR CONSULTA ✅ (2026-12-28, en producción)
+
+Detalle en [SALUD_MEDICA.md](SALUD_MEDICA.md). Suite: 225 tests en verde. Pantallas revisadas por el usuario en producción.
+
+**Pendiente**: controles médicos periódicos, credencial de obra social a pantalla completa, fecha límite de indicaciones en zona local.
 
 ### Lo que ya está implementado
 

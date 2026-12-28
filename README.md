@@ -22,6 +22,15 @@ Diseñada para corredores individuales y grupos de entrenamiento, con soporte mu
 - **Métricas automáticas**: Totalizadores semanales/mensuales, pace promedio, racha
 - **Dashboard personalizado**: Vista clara de tu progreso y actividad reciente
 
+- **Zapatillas**: kilómetros por par, vida útil y alertas de recambio
+
+### Salud Médica
+- **Estudios y órdenes**: carga, vencimientos y links para compartir
+- **Turnos**: indicaciones, pendientes y calendario (`.ics`)
+- **Agenda de profesionales**: lugares de atención y cobertura
+- **Preparar consulta**: preguntas y estudios en un link para el médico
+- **Foco de perfil**: priorizá entrenamiento o salud
+
 ### Para Coaches
 - **Panel de alumnos**: Vista de entrenamientos y métricas de cada corredor
 - **Gestión de grupos**: Crear y administrar grupos de entrenamiento
@@ -122,6 +131,7 @@ El proyecto cuenta con documentación completa en la carpeta `docs/`:
 - **[docs/README.md](docs/README.md)**: Índice de documentación y guía de inicio
 - **[docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)**: Estado actual del proyecto
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: Arquitectura completa y modelo de datos
+- **[docs/SALUD_MEDICA.md](docs/SALUD_MEDICA.md)**: Módulo de salud y foco de perfil
 - **[docs/ROADMAP.md](docs/ROADMAP.md)**: Plan de desarrollo en 8 fases
 - **[docs/SESSION_LOG.md](docs/SESSION_LOG.md)**: Bitácora de sesiones de desarrollo
 - **[docs/RECOMENDACIONES.md](docs/RECOMENDACIONES.md)**: Mejores prácticas y recomendaciones
@@ -138,31 +148,9 @@ El proyecto cuenta con documentación completa en la carpeta `docs/`:
 
 ## 🚧 Estado del Proyecto
 
-**Versión actual**: 0.2.0 (MVP Core Features)
-**Fase actual**: ✅ Fase 2 completada - Races & Goals
-**Última actualización**: 2025-12-12
+**En producción** · **Última actualización**: 2026-12-28
 
-### ✅ Implementado (Fase 1 + Fase 2)
-- ✅ Sistema multi-tenant con businesses
-- ✅ Autenticación personalizada con invitaciones
-- ✅ **Workouts CRUD completo** con filtros y búsqueda
-- ✅ **Races CRUD completo** (carreras próximas y pasadas)
-- ✅ **Goals CRUD completo** (4 tipos: race, distance, pace, frequency)
-- ✅ Componentes Blade reutilizables (card, metric-card, button)
-- ✅ MetricsService para cálculos y estadísticas
-- ✅ GoalProgressService con cálculo automático de progreso
-- ✅ Dashboard funcional con datos reales
-- ✅ Vinculación workouts → races
-- ✅ UX mejorada: formularios dinámicos sin JSON manual
-- ✅ Cálculo automático de progreso basado en entrenamientos
-
-### 🚀 Próximamente (Fase 3-8)
-- Panel de coach para gestión de alumnos
-- Grupos de entrenamiento
-- Training plans (planes de entrenamiento)
-- Analytics y gráficos avanzados
-- Exportación de datos
-- Integraciones (Strava, GPS watches)
+Entrenamientos, carreras, objetivos, reportes, zapatillas, grupos y panel de coach, suscripciones y Salud Médica. El detalle está en [PROJECT_STATUS.md](docs/PROJECT_STATUS.md) y [CHANGELOG.md](CHANGELOG.md).
 
 Ver [ROADMAP.md](docs/ROADMAP.md) para el plan completo.
 

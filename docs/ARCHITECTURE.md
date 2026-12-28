@@ -442,6 +442,20 @@ training_plans
 
 ---
 
+## Salud Médica
+
+```
+User (focus) ─┬─ Doctor ─── DoctorLocation
+              ├─ MedicalDocument ──┐
+              ├─ MedicalOrder      ├─ MedicalDocumentGroup ─── ReportShare (link público)
+              └─ MedicalAppointment┘   (opcionalmente ligado a un turno)
+                      └─ MedicalAppointmentTask
+```
+
+Ver [SALUD_MEDICA.md](SALUD_MEDICA.md).
+
+---
+
 ## Fases de Desarrollo
 
 Ver `ROADMAP.md` para el plan detallado de implementación.

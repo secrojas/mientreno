@@ -357,3 +357,17 @@ Tiempos estimados para desarrollo part-time (10-15 horas/semana).
 ---
 
 **Actualización**: 2025-11-18
+
+---
+
+## Salud Médica (fuera del plan original)
+
+**Hecho**: estudios, órdenes, turnos, agenda de profesionales, preparar consulta, foco de perfil (ver [SALUD_MEDICA.md](SALUD_MEDICA.md)).
+
+**Pendiente**:
+- [ ] Controles periódicos con recordatorio
+- [ ] Credencial de obra social a pantalla completa
+- [ ] Fecha límite de indicaciones en zona local
+- [ ] Avisos fuera de la app (hoy solo dentro)
+
+**Actualización**: 2026-12-28

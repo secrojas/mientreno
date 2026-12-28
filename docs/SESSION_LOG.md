@@ -1137,4 +1137,31 @@ Sesión larga, múltiples pedidos encadenados (~4-5 horas estimadas: módulo mé
 
 ---
 
-**Última actualización**: 2026-09-02
+## Sesión 12 - 2026-12-28
+
+### Objetivos de la sesión
+- Que cada usuario elija foco (entrenar o salud) y mejorar a fondo Salud Médica
+- Publicarlo sin perder datos
+
+### Lo que se hizo
+- Foco de perfil, dashboard de salud y menú adaptable
+- Invitaciones firmadas (el token anterior era falsificable)
+- Agenda de profesionales con lugares de atención y cobertura
+- Preparar consulta, y corrección de la hora local de los turnos
+- Integración de `origin/main` (turnos y zapatillas), que el repo local no tenía
+- Backup, ensayo de las 3 migraciones, deploy y verificación
+
+### Aprendizajes
+- Hacer `git fetch` antes de arrancar: el `main` local estaba 14 commits atrás
+- El procedimiento de deploy seguro quedó en [AUTO_DEPLOY.md](AUTO_DEPLOY.md)
+
+### Estado al final de la sesión
+En producción, 225 tests en verde, datos verificados sin pérdidas.
+
+### Próximos pasos
+- Controles periódicos y credencial a pantalla completa
+- Fecha límite de indicaciones en zona local
+
+---
+
+**Última actualización**: 2026-12-28
