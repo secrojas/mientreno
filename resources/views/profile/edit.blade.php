@@ -111,6 +111,17 @@
                                 </div>
                             </section>
 
+                            @unless(in_array($user->role, ['coach', 'admin'], true))
+                                <section>
+                                    <h3 class="flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-accent-secondary mb-6">
+                                        ¿Qué querés priorizar?
+                                        <span class="flex-1 h-px bg-gradient-to-r from-accent-secondary/30 to-transparent"></span>
+                                    </h3>
+                                    <p class="text-xs text-text-muted -mt-4 mb-4">Cambia tu inicio y el menú. Seguís teniendo acceso a todo.</p>
+                                    <x-focus-picker :selected="old('focus', $user->focus->value)" />
+                                </section>
+                            @endunless
+
                             <!-- Datos Personales -->
                             <section>
                                 <h3 class="flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-accent-secondary mb-6">

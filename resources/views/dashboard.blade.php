@@ -15,6 +15,10 @@
         </div>
     </header>
 
+    @if($health['totals']['documents'] > 0)
+        <x-health-strip :health="$health" />
+    @endif
+
     <!-- Metric Cards -->
     <section class="grid-responsive-4 gap-4 mb-6">
         @php

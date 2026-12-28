@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\HealthSummaryService;
 use App\Services\MetricsService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -10,7 +11,7 @@ class DashboardController extends Controller
 {
     protected $metricsService;
 
-    public function __construct(MetricsService $metricsService)
+    public function __construct(MetricsService $metricsService, private HealthSummaryService $healthSummary)
     {
         $this->metricsService = $metricsService;
     }
@@ -18,8 +19,13 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
+        $health = $this->healthSummary->for($user);
 
-        $cacheKey = "dashboard_data_user_{$user->id}_week_" . now()->weekOfYear();
+        if ($user->prioritizesHealth()) {
+            return view('dashboard-health', compact('health'));
+        }
+
+        $cacheKey = "dashboard_data_user_{$user->id}_week_".now()->weekOfYear();
         $cacheTTL = now()->addMinutes(5);
 
         $dashboardData = Cache::remember($cacheKey, $cacheTTL, function () use ($user) {
@@ -49,6 +55,6 @@ class DashboardController extends Controller
             return compact('weekStats', 'recentWorkouts', 'nextRace', 'activeGoals', 'weeklyCompletion');
         });
 
-        return view('dashboard', $dashboardData);
+        return view('dashboard', [...$dashboardData, 'health' => $health]);
     }
 }

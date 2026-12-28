@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ProfileFocus;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,6 +25,7 @@ class User extends Authenticatable
         'password',
         'business_id',
         'role',
+        'focus',
         'avatar',
         'birth_date',
         'gender',
@@ -33,6 +35,13 @@ class User extends Authenticatable
         'health_insurance_provider',
         'health_insurance_plan',
         'health_insurance_member_number',
+    ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'focus' => 'training',
     ];
 
     /**
@@ -57,6 +66,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'birth_date' => 'date',
             'weight' => 'decimal:2',
+            'focus' => ProfileFocus::class,
         ];
     }
 
@@ -93,6 +103,14 @@ class User extends Authenticatable
             'prefer_not_to_say' => 'Prefiero no decir',
             default => '-',
         };
+    }
+
+    /**
+     * Los coaches siempre trabajan con el foco de entrenamiento.
+     */
+    public function prioritizesHealth(): bool
+    {
+        return $this->focus === ProfileFocus::Health && ! in_array($this->role, ['coach', 'admin'], true);
     }
 
     public function business()

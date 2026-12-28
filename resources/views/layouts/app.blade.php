@@ -71,7 +71,7 @@
             </div>
 
             <!-- Sidebar Navigation -->
-            <nav class="flex-1 flex flex-col gap-1">
+            <nav class="flex-1 flex flex-col gap-1 overflow-y-auto">
                 <div class="text-xs uppercase tracking-wider text-text-muted px-2 py-2 mb-1">Panel</div>
 
                 @if(auth()->user()->role === 'coach' || auth()->user()->role === 'admin')
@@ -99,62 +99,26 @@
                         </a>
                     @endif
                 @else
-                    <a href="{{ businessRoute('dashboard') }}"
-                       class="sidebar-link {{ request()->routeIs('dashboard') || request()->routeIs('business.dashboard') ? 'active' : '' }}"
-                       @click="close">
-                        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                        </svg>
-                        <span>Dashboard</span>
-                    </a>
+                    @if(auth()->user()->prioritizesHealth())
+                        <div data-nav="health-primary" class="flex flex-col gap-1">
+                            <x-sidebar.link icon="dashboard" :href="businessRoute('dashboard')" :active="request()->routeIs('dashboard', 'business.dashboard')">Inicio</x-sidebar.link>
+                            <x-sidebar.health-links />
+                        </div>
 
-                    <a href="{{ businessRoute('workouts.index') }}"
-                       class="sidebar-link {{ request()->routeIs('workouts.*') || request()->routeIs('business.workouts.*') ? 'active' : '' }}"
-                       @click="close">
-                        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 19L9 10L13 15L20 5"></path>
-                            <path d="M20 10V5H15"></path>
-                        </svg>
-                        <span>Entrenamientos</span>
-                    </a>
+                        <x-sidebar.group data-nav="training-secondary" title="Entrenamiento"
+                            :open="request()->routeIs('workouts.*', 'races.*', 'goals.*', 'reports.*', 'business.workouts.*', 'business.races.*', 'business.goals.*', 'business.reports.*')">
+                            <x-sidebar.training-links />
+                        </x-sidebar.group>
+                    @else
+                        <div data-nav="training-primary" class="flex flex-col gap-1">
+                            <x-sidebar.link icon="dashboard" :href="businessRoute('dashboard')" :active="request()->routeIs('dashboard', 'business.dashboard')">Dashboard</x-sidebar.link>
+                            <x-sidebar.training-links />
+                        </div>
 
-                    <a href="{{ businessRoute('races.index') }}"
-                       class="sidebar-link {{ request()->routeIs('races.*') || request()->routeIs('business.races.*') ? 'active' : '' }}"
-                       @click="close">
-                        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 3v18"></path>
-                            <path d="M6 4h9l-1.5 3L18 10H6z"></path>
-                        </svg>
-                        <span>Carreras</span>
-                    </a>
-
-                    <a href="{{ businessRoute('goals.index') }}"
-                       class="sidebar-link {{ request()->routeIs('goals.*') || request()->routeIs('business.goals.*') ? 'active' : '' }}"
-                       @click="close">
-                        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="8"></circle>
-                            <circle cx="12" cy="12" r="4"></circle>
-                            <path d="M12 8v2"></path>
-                            <path d="M12 14v2"></path>
-                        </svg>
-                        <span>Objetivos</span>
-                    </a>
-
-                    <a href="{{ businessRoute('reports.index') }}"
-                       class="sidebar-link {{ request()->routeIs('reports.*') || request()->routeIs('business.reports.*') ? 'active' : '' }}"
-                       @click="close">
-                        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                            <path d="M14 2v6h6"></path>
-                            <path d="M8 13h2"></path>
-                            <path d="M8 17h8"></path>
-                            <path d="M16 13l-4 4"></path>
-                        </svg>
-                        <span>Reportes</span>
-                    </a>
+                        <x-sidebar.group data-nav="health-secondary" title="Salud" :open="request()->routeIs('medical.*')">
+                            <x-sidebar.health-links />
+                        </x-sidebar.group>
+                    @endif
                 @endif
 
                 @if(auth()->user()->role === 'coach' || auth()->user()->role === 'admin')
@@ -203,16 +167,13 @@
                     @endif
                 @endif
 
-                <div class="text-xs uppercase tracking-wider text-text-muted px-2 py-2 mt-3 mb-1">Cuenta</div>
+                @if(in_array(auth()->user()->role, ['coach', 'admin'], true))
+                    <x-sidebar.group data-nav="health-secondary" title="Salud" :open="request()->routeIs('medical.*')">
+                        <x-sidebar.health-links />
+                    </x-sidebar.group>
+                @endif
 
-                <a href="{{ route('medical.index') }}"
-                   class="sidebar-link {{ request()->routeIs('medical.*') ? 'active' : '' }}"
-                   @click="close">
-                    <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                    </svg>
-                    <span>Salud Médica</span>
-                </a>
+                <div class="text-xs uppercase tracking-wider text-text-muted px-2 py-2 mt-3 mb-1">Cuenta</div>
 
                 <a href="{{ route('profile.edit') }}"
                    class="sidebar-link {{ request()->routeIs('profile.*') ? 'active' : '' }}"

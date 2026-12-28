@@ -33,6 +33,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user prioritizes the health section.
+     */
+    public function healthFocus(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'focus' => \App\Enums\ProfileFocus::Health,
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

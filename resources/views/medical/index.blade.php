@@ -170,6 +170,7 @@
         </section>
 
         {{-- Resumen para el Cardiólogo --}}
+        @if(! $user->prioritizesHealth() || $totalMetrics['total_workouts'] > 0)
         <section class="mb-8">
             <div class="flex items-center gap-3 mb-4">
                 <h2 class="flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-accent-secondary">
@@ -225,6 +226,7 @@
                 />
             </div>
         </section>
+        @endif
 
         {{-- Documentos Médicos --}}
         <section class="mb-8">
@@ -777,7 +779,7 @@
         @endif
 
         {{-- Médicos --}}
-        <section class="mb-8">
+        <section id="medicos" class="mb-8 scroll-mt-20">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <h2 class="flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-accent-secondary">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
