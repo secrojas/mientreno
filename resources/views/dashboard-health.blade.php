@@ -59,7 +59,7 @@
         />
         <x-metric-card label="Estudios" :value="$health['totals']['documents']" subtitle="Guardados" />
         <x-metric-card label="Órdenes" :value="$health['totals']['orders']" subtitle="Guardadas" />
-        <x-metric-card label="Médicos" :value="$health['totals']['doctors']" subtitle="En tu agenda" />
+        <x-metric-card label="Profesionales" :value="$health['totals']['doctors']" subtitle="En tu agenda" />
     </section>
 
     <section class="grid grid-cols-1 lg:grid-cols-[2fr_1.2fr] gap-6">

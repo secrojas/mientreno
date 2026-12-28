@@ -79,6 +79,11 @@ Route::middleware('auth')->group(function () {
             Route::delete('/{document}', [\App\Http\Controllers\MedicalController::class, 'destroy'])->name('destroy');
         });
         Route::prefix('medicos')->name('doctors.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\DoctorController::class, 'index'])->name('index');
+            Route::get('/{doctor}', [\App\Http\Controllers\DoctorController::class, 'show'])->name('show');
+            Route::post('/{doctor}/lugares', [\App\Http\Controllers\DoctorLocationController::class, 'store'])->name('locations.store');
+            Route::put('/lugares/{location}', [\App\Http\Controllers\DoctorLocationController::class, 'update'])->name('locations.update');
+            Route::delete('/lugares/{location}', [\App\Http\Controllers\DoctorLocationController::class, 'destroy'])->name('locations.destroy');
             Route::post('/', [\App\Http\Controllers\DoctorController::class, 'store'])->name('store');
             Route::put('/{doctor}', [\App\Http\Controllers\DoctorController::class, 'update'])->name('update');
             Route::delete('/{doctor}', [\App\Http\Controllers\DoctorController::class, 'destroy'])->name('destroy');

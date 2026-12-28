@@ -114,6 +114,11 @@ class User extends Authenticatable
         return $this->focus === ProfileFocus::Health && ! in_array($this->role, ['coach', 'admin'], true);
     }
 
+    public function healthInsuranceName(): ?string
+    {
+        return trim($this->health_insurance_provider.' '.$this->health_insurance_plan) ?: null;
+    }
+
     public function business()
     {
         return $this->belongsTo(Business::class);

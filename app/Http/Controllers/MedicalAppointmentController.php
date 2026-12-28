@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\AppointmentStatus;
 use App\Http\Requests\StoreMedicalAppointmentRequest;
 use App\Http\Requests\UpdateMedicalAppointmentRequest;
+use App\Models\Doctor;
 use App\Models\MedicalAppointment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,7 +43,7 @@ class MedicalAppointmentController extends Controller
         }
 
         if ($request->filled('specialty')) {
-            $historyQuery->whereHas('doctor', fn ($query) => $query->where('specialty', $request->string('specialty')));
+            $historyQuery->whereHas('doctor', fn ($query) => $query->whereJsonContains('specialties', (string) $request->string('specialty')));
         }
 
         $history = $historyQuery->get()
@@ -56,7 +57,7 @@ class MedicalAppointmentController extends Controller
             ->get();
 
         $doctors = $user->doctors()->orderBy('name')->get();
-        $specialties = $doctors->pluck('specialty')->filter()->unique()->sort()->values();
+        $specialties = $doctors->flatMap(fn (Doctor $doctor) => $doctor->specialtyList())->unique()->sort()->values();
         $documents = $user->medicalDocuments()->orderByDesc('issued_at')->get();
         $orders = $user->medicalOrders()->orderByDesc('issued_at')->orderByDesc('created_at')->get();
 
@@ -87,7 +88,8 @@ class MedicalAppointmentController extends Controller
         $location = $request->location;
 
         if (! $location && $doctorId) {
-            $location = $user->doctors()->find($doctorId)?->address;
+            $doctor = $user->doctors()->find($doctorId);
+            $location = $doctor?->locations()->value('address') ?? $doctor?->address;
         }
 
         $appointment = $user->medicalAppointments()->create([

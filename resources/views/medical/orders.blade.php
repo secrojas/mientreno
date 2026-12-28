@@ -169,7 +169,7 @@
                                     <span>{{ $order->issued_at->format('d/m/Y') }}</span>
                                 @endif
                                 @if($order->doctor)
-                                    <span>Dr. {{ $order->doctor->name }}</span>
+                                    <span>{{ $order->doctor->name }}</span>
                                 @endif
                                 @if($order->notes)
                                     <span class="truncate max-w-xs">{{ $order->notes }}</span>

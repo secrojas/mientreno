@@ -24,14 +24,11 @@
                 'document-uploaded' => 'Documento subido correctamente.',
                 'document-updated' => 'Documento actualizado correctamente.',
                 'document-deleted' => 'Documento eliminado.',
-                'doctor-created' => 'Médico agregado correctamente.',
-                'doctor-updated' => 'Médico actualizado correctamente.',
-                'doctor-deleted' => 'Médico eliminado.',
                 'group-created' => 'Reporte de estudios creado correctamente.',
                 'group-deleted' => 'Reporte de estudios eliminado.',
             ];
             $status = session('status');
-            $isError = in_array($status, ['document-deleted', 'doctor-deleted', 'group-deleted'], true);
+            $isError = in_array($status, ['document-deleted', 'group-deleted'], true);
         @endphp
         @if($status && isset($flashMessages[$status]))
             <div class="px-5 py-4 {{ $isError ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-accent-secondary/10 border-accent-secondary/30 text-accent-secondary' }} border rounded-card mb-6 flex items-center gap-3">
@@ -521,7 +518,7 @@
                                     <span>Vence: {{ $document->expires_at->format('d/m/Y') }}</span>
                                 @endif
                                 @if($document->doctor)
-                                    <span>Dr. {{ $document->doctor->name }}</span>
+                                    <span>{{ $document->doctor->name }}</span>
                                 @endif
                                 @if($document->notes)
                                     <span class="truncate max-w-xs">{{ $document->notes }}</span>
@@ -714,7 +711,7 @@
                                 </div>
                                 <div class="flex flex-wrap gap-x-4 text-xs text-text-muted">
                                     @if($group->doctor)
-                                        <span>Para: Dr. {{ $group->doctor->name }}</span>
+                                        <span>Para: {{ $group->doctor->name }}</span>
                                     @endif
                                     <span>Creado: {{ $group->created_at->format('d/m/Y') }}</span>
                                     @if($group->includesTrainingReport())
@@ -772,141 +769,6 @@
                 @endforeach
             </section>
         @endif
-
-        {{-- Médicos --}}
-        <section id="medicos" class="mb-8 scroll-mt-20">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <h2 class="flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-accent-secondary">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                        <circle cx="12" cy="7" r="4"/>
-                    </svg>
-                    Médicos
-                    <span class="text-text-muted font-normal normal-case tracking-normal">({{ $doctors->count() }})</span>
-                </h2>
-                <button @click="showDoctorForm = !showDoctorForm" class="btn-primary text-sm w-full sm:w-auto justify-center">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                    </svg>
-                    <span x-text="showDoctorForm ? 'Cancelar' : 'Agregar Médico'">Agregar Médico</span>
-                </button>
-            </div>
-
-            {{-- New doctor form --}}
-            <div x-show="showDoctorForm" x-cloak class="mb-6" style="display: none;">
-                <x-card class="border-accent-secondary/20">
-                    <form action="{{ route('medical.doctors.store') }}" method="POST">
-                        @csrf
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="form-label">Nombre <span class="text-accent-primary">*</span></label>
-                                <input type="text" name="name" placeholder="ej: Dr. Juan Pérez" required class="form-input">
-                            </div>
-                            <div>
-                                <label class="form-label">Especialidad</label>
-                                <input type="text" name="specialty" placeholder="ej: Cardiología" class="form-input">
-                            </div>
-                            <div>
-                                <label class="form-label">Teléfono</label>
-                                <input type="text" name="phone" class="form-input">
-                            </div>
-                            <div>
-                                <label class="form-label">Email</label>
-                                <input type="email" name="email" class="form-input">
-                            </div>
-                            <div class="sm:col-span-2">
-                                <label class="form-label">Consultorio / Dirección</label>
-                                <input type="text" name="address" class="form-input">
-                            </div>
-                            <div class="sm:col-span-2">
-                                <label class="form-label">Notas</label>
-                                <textarea name="notes" rows="2" class="form-input resize-none"></textarea>
-                            </div>
-                        </div>
-                        <div class="flex justify-end gap-3 mt-4">
-                            <button type="button" @click="showDoctorForm = false" class="btn-ghost text-sm">Cancelar</button>
-                            <button type="submit" class="btn-primary text-sm">Guardar Médico</button>
-                        </div>
-                    </form>
-                </x-card>
-            </div>
-
-            @forelse($doctors as $doctor)
-                <div class="card mb-3" x-data="{ confirmDeleteDoctor: false, editingDoctor: false }">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                        <div class="flex-1 min-w-0">
-                            <div class="font-medium text-sm">{{ $doctor->name }}</div>
-                            <div class="flex flex-wrap gap-x-4 text-xs text-text-muted mt-1">
-                                @if($doctor->specialty)<span>{{ $doctor->specialty }}</span>@endif
-                                @if($doctor->phone)<span>{{ $doctor->phone }}</span>@endif
-                                @if($doctor->email)<span>{{ $doctor->email }}</span>@endif
-                                @if($doctor->address)<span>{{ $doctor->address }}</span>@endif
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button @click="editingDoctor = !editingDoctor" class="btn-ghost text-sm px-3 py-2">Editar</button>
-                            <div x-show="!confirmDeleteDoctor">
-                                <button @click="confirmDeleteDoctor = true" class="btn-ghost text-sm px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-400/10">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>
-                                    </svg>
-                                </button>
-                            </div>
-                            <div x-show="confirmDeleteDoctor" class="flex items-center gap-2" style="display: none;">
-                                <span class="text-xs text-red-400">¿Eliminar?</span>
-                                <form action="{{ route('medical.doctors.destroy', $doctor) }}" method="POST">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-xs px-2 py-1 rounded bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30 transition-colors">Sí</button>
-                                </form>
-                                <button @click="confirmDeleteDoctor = false" class="text-xs px-2 py-1 rounded bg-border-subtle text-text-muted hover:text-text-main transition-colors">No</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div x-show="editingDoctor" x-cloak class="mt-4 pt-4 border-t border-white/5">
-                        <form action="{{ route('medical.doctors.update', $doctor) }}" method="POST">
-                            @csrf
-                            @method('PUT')
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="form-label">Nombre</label>
-                                    <input type="text" name="name" value="{{ $doctor->name }}" required class="form-input">
-                                </div>
-                                <div>
-                                    <label class="form-label">Especialidad</label>
-                                    <input type="text" name="specialty" value="{{ $doctor->specialty }}" class="form-input">
-                                </div>
-                                <div>
-                                    <label class="form-label">Teléfono</label>
-                                    <input type="text" name="phone" value="{{ $doctor->phone }}" class="form-input">
-                                </div>
-                                <div>
-                                    <label class="form-label">Email</label>
-                                    <input type="email" name="email" value="{{ $doctor->email }}" class="form-input">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="form-label">Consultorio / Dirección</label>
-                                    <input type="text" name="address" value="{{ $doctor->address }}" class="form-input">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="form-label">Notas</label>
-                                    <textarea name="notes" rows="2" class="form-input resize-none">{{ $doctor->notes }}</textarea>
-                                </div>
-                            </div>
-                            <div class="flex justify-end gap-3 mt-4">
-                                <button type="button" @click="editingDoctor = false" class="btn-ghost text-sm">Cancelar</button>
-                                <button type="submit" class="btn-primary text-sm">Guardar Cambios</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            @empty
-                <div class="card border-dashed border-2 border-border-subtle text-center py-8">
-                    <p class="text-text-muted text-sm">Todavía no cargaste ningún médico.</p>
-                </div>
-            @endforelse
-        </section>
 
         {{-- Preview Modal --}}
         <div x-show="previewUrl"
@@ -1013,7 +875,6 @@
         function medicalHub(docsMap) {
             return {
                 showUploadForm: false,
-                showDoctorForm: false,
                 showGroupForm: false,
                 previewUrl: null,
                 previewTitle: '',
