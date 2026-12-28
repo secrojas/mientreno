@@ -13,6 +13,14 @@
                 <path d="M4 19L9 10L13 15L20 5"></path>
                 <path d="M20 10V5H15"></path>
                 @break
+            @case('shoes')
+                <path d="M2 17h17a3 3 0 0 0 3-3v-1l-6-2-3-5H8L6 9 2 10z"></path>
+                <path d="M2 20h20"></path>
+                @break
+            @case('appointments')
+                <rect x="3" y="4" width="18" height="17" rx="2"></rect>
+                <path d="M16 2v4M8 2v4M3 10h18"></path>
+                @break
             @case('races')
                 <path d="M5 3v18"></path>
                 <path d="M6 4h9l-1.5 3L18 10H6z"></path>

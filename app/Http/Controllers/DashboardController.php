@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ShoeCondition;
+use App\Models\Shoe;
 use App\Services\HealthSummaryService;
 use App\Services\MetricsService;
 use Illuminate\Support\Facades\Auth;
@@ -54,6 +56,13 @@ class DashboardController extends Controller
 
             return compact('weekStats', 'recentWorkouts', 'nextRace', 'activeGoals', 'weeklyCompletion');
         });
+
+        $dashboardData['shoesNeedingAttention'] = $user->shoes()
+            ->active()
+            ->withUsageStats()
+            ->get()
+            ->filter(fn (Shoe $shoe) => in_array($shoe->condition(), [ShoeCondition::NearLimit, ShoeCondition::Worn], true))
+            ->values();
 
         return view('dashboard', [...$dashboardData, 'health' => $health]);
     }

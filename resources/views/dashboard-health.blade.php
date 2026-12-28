@@ -23,6 +23,33 @@
         </section>
     @endif
 
+    <x-card title="Próximos turnos" class="mb-6">
+        <x-slot:headerAction>
+            <a href="{{ route('medical.appointments.index') }}" class="text-sm text-accent-secondary hover:text-accent-secondary/80 transition-colors">Ver turnos</a>
+        </x-slot:headerAction>
+
+        @if($health['awaitingFollowUp'] > 0)
+            <a href="{{ route('medical.appointments.index') }}" class="block mb-3 text-sm text-amber-400">
+                Tenés {{ $health['awaitingFollowUp'] }} {{ $health['awaitingFollowUp'] === 1 ? 'turno pasado sin registrar' : 'turnos pasados sin registrar' }}.
+            </a>
+        @endif
+
+        <div class="grid gap-2">
+            @forelse($health['upcomingAppointments'] as $appointment)
+                <a href="{{ route('medical.appointments.index') }}"
+                   class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-btn bg-bg-sidebar border border-border-subtle hover:border-accent-primary/30 transition-colors">
+                    <div class="min-w-0">
+                        <div class="text-sm font-medium truncate">{{ $appointment->title() }}</div>
+                        <div class="text-xs text-text-muted truncate">{{ $appointment->location }}</div>
+                    </div>
+                    <span class="font-mono text-sm text-accent-secondary">{{ $appointment->scheduled_at->format('d/m H:i') }}</span>
+                </a>
+            @empty
+                <p class="text-center py-4 text-sm text-text-muted">No tenés turnos programados.</p>
+            @endforelse
+        </div>
+    </x-card>
+
     <section class="grid-responsive-4 gap-4 mb-6">
         <x-metric-card
             label="Apto médico"

@@ -6,6 +6,7 @@ use App\Enums\ProfileFocus;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -151,5 +152,20 @@ class User extends Authenticatable
     public function medicalOrders(): HasMany
     {
         return $this->hasMany(MedicalOrder::class);
+    }
+
+    public function shoes(): HasMany
+    {
+        return $this->hasMany(Shoe::class);
+    }
+
+    public function medicalAppointments(): HasMany
+    {
+        return $this->hasMany(MedicalAppointment::class);
+    }
+
+    public function medicalAppointmentTasks(): HasManyThrough
+    {
+        return $this->hasManyThrough(MedicalAppointmentTask::class, MedicalAppointment::class);
     }
 }

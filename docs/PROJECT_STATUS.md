@@ -6,7 +6,7 @@
 
 ---
 
-## Estado Actual (2026-09-02)
+## Estado Actual (2026-09-28)
 
 ### ✨ FASE 2 COMPLETADA - Races & Goals ✅
 ### ✨ UX IMPROVEMENTS COMPLETADAS ✅
@@ -23,6 +23,9 @@
 ### ✨ DEPLOY AUTOMÁTICO ROBUSTECIDO — Migraciones + Cron de Respaldo ✅ (2026-09-01)
 ### ✨ SALUD MÉDICA — Link de Imágenes de Estudios ✅ (2026-09-02)
 ### ✨ FIX CRÍTICO — Links Compartidos Expiraban al Instante ✅ (2026-09-02)
+### ✨ SALUD MÉDICA — Entrenamientos en Reporte de Estudios ✅ (2026-09-25)
+### ✨ SALUD MÉDICA — Turnos Médicos con Indicaciones y Pendientes ✅ (2026-09-28)
+### ✨ LANDING V3 + ZAPATILLAS — Km por par, vida útil y alertas ✅ (2026-09-28)
 
 ### Lo que ya está implementado
 
@@ -1970,7 +1973,7 @@ public function boot(): void
 - Se seleccionan estudios ya cargados, se agrupan con título/médico destinatario/notas, y se comparte por link (7 días) reutilizando el mismo `ReportShare` que ya existía para los reportes semanal/mensual/médico (`report_type='medical_documents_group'`)
 - El link público muestra cada estudio con preview individual + botón de descarga en ZIP (`ZipArchive` nativo de PHP)
 - **Decisión de diseño explícita:** se descartó fusionar los PDFs en un solo archivo (requeriría una librería nueva de merge y es frágil ante PDFs raros/protegidos) a favor de este enfoque de grupo + link
-- Separado a propósito del reporte de entrenamiento para el cardiólogo — sin detalle de running
+- Separado a propósito del reporte de entrenamiento para el cardiólogo — sin detalle de running (desde #28 se puede sumar opcionalmente el detalle de un período reciente)
 
 **F) Submódulo de Órdenes Médicas** (`MedicalOrder`, `/salud/ordenes`): historial de órdenes/certificados que el médico entrega en papel — se sube una foto (JPG/PNG) o PDF. Navegación por tabs desde `/salud`. Mismo patrón de preview/edición que los documentos. Sin estado de "cumplida" (solo historial, no fue pedido trackeo).
 
@@ -2004,6 +2007,77 @@ public function boot(): void
 3. **Cron de respaldo contra el WAF**: se descubrió que el WAF del hosting (parece Imunify360) intercepta el webhook de forma intermitente con una página de verificación anti-bot — GitHub Actions ve HTTP 200 pero es el HTML del challenge, no la respuesta real de `DeployController`, y el deploy nunca se ejecuta en esos casos sin que nada lo reporte como error. Se agregó `deploy_check.sh`, corrido cada 5 minutos por cron en el servidor, que compara el commit local contra `origin/main` y dispara el deploy si difieren — no depende de ningún request HTTP entrante, así que el WAF no lo puede bloquear
 
 **Status:** ✅ RESUELTO — documentado en detalle en `docs/AUTO_DEPLOY.md` y `docs/DEPLOY_CPANEL.md`
+
+---
+
+#### 28. Entrenamientos en el Reporte de Estudios (2026-09-25)
+
+**Objetivo:** que el médico pueda contrastar los estudios con el rendimiento reciente sin salir del link compartido.
+
+**Funcionalidades:**
+- Al tocar "Compartir" en un Reporte de Estudios se abre un paso previo con el tilde "Incluir detalle de entrenamientos" y el período: último mes / últimos 3 meses / últimos 6 meses
+- La elección se guarda en el grupo (`training_period_months`, nullable = no incluir), queda precargada la próxima vez y se muestra en la tarjeta del grupo
+- El link público (`medical.public.documents-group`) suma al final: métricas del período (km, tiempo, sesiones, pace), FC promedio/máx/mín, volumen semanal y detalle de cada entrenamiento (fecha, tipo, distancia, tiempo, pace, FC, esfuerzo)
+- Solo entrenamientos `completed`; la ventana se calcula al momento de ver el link (hasta hoy), con las fechas explícitas en el encabezado
+- Como `ReportShare::createShare()` reutiliza el share vigente del grupo, cambiar el período actualiza el mismo link
+
+**Archivos:**
+- `app/Enums/TrainingReportPeriod.php` (int-backed: 1/3/6, `label()`, `startDate()`)
+- `app/Http/Requests/ShareMedicalDocumentGroupRequest.php` (valida y autoriza el share)
+- `ReportService::getTrainingPeriodReport()` + `getWeeklyBreakdown()`
+- `database/migrations/2026_09_25_115409_add_training_period_months_to_medical_document_groups_table.php`
+- `tests/Feature/MedicalDocumentGroupControllerTest.php` — 9 tests nuevos ✅
+
+---
+
+#### 29. Turnos Médicos (2026-09-28)
+
+**Objetivo:** registrar los turnos médicos y, sobre todo, documentar qué pasó en cada uno (qué dijo el médico, qué indicó) y trackear lo que queda pendiente.
+
+**Funcionalidades (`/salud/turnos`, nueva pestaña entre Estudios y Órdenes):**
+- Alta de turno: médico (o alta de médico nuevo en el mismo formulario), fecha/hora, lugar (por defecto el consultorio del médico) y motivo
+- Estados: Programado / Realizado / Cancelado / No asistí. Un turno programado cuya fecha pasó aparece en **"¿Cómo te fue?"** hasta que se completa
+- Al completar: observaciones (texto largo), indicaciones nuevas, estudios que se llevaron (`MedicalDocument`) y órdenes recibidas (`MedicalOrder`)
+- **Indicaciones/pendientes** (`MedicalAppointmentTask`) con tipo (Medicación, Derivación, Estudio a realizar, Control, Otro), fecha límite opcional y tilde de hecho. Sección "Pendientes" con las abiertas de todos los turnos; vencidas en rojo
+- **Derivaciones:** una indicación de tipo Derivación tiene "Agendar turno", que crea el turno nuevo con `referred_from_id` y marca la indicación como hecha (queda vinculada vía `follow_up_appointment_id`)
+- Subir una orden (receta, etc.) directo desde el turno — reutiliza `medical.orders.store` con `medical_appointment_id`
+- Historial agrupado por mes con filtros por médico y especialidad; adelanto de observaciones y contador de indicaciones pendientes en cada tarjeta
+- **Agregar al calendario:** descarga `.ics` (RFC 5545) del turno, con recordatorios 1 día y 2 horas antes. La hora se exporta como hora local "flotante" (sin zona), porque la app guarda la hora tal cual la carga el usuario (`app.timezone = UTC`)
+
+**Modelos y datos:**
+- `MedicalAppointment`: `user_id`, `doctor_id`, `referred_from_id` (self), `scheduled_at`, `location`, `reason`, `status` (enum `AppointmentStatus`), `observations`
+- `MedicalAppointmentTask`: `medical_appointment_id`, `follow_up_appointment_id`, `type` (enum `AppointmentTaskType`), `description`, `due_date`, `completed_at`
+- Pivote `medical_appointment_documents`; `medical_orders.medical_appointment_id` nullable
+- `User::medicalAppointmentTasks()` (`hasManyThrough`)
+
+**Archivos principales:**
+- `app/Http/Controllers/{MedicalAppointmentController,MedicalAppointmentTaskController}.php`
+- `app/Http/Requests/{Store,Update}MedicalAppointmentRequest.php`, `StoreMedicalAppointmentTaskRequest.php`
+- `resources/views/medical/appointments.blade.php` + `medical/partials/{appointment-card,appointment-task,tabs}.blade.php` (las pestañas de `/salud` pasaron a un partial compartido, con etiquetas cortas en mobile)
+- 4 migraciones + `tests/Feature/{MedicalAppointmentControllerTest,MedicalAppointmentTaskControllerTest}.php` — 28 tests ✅
+
+> ⚠️ **Pendiente conocido (previo a este cambio):** en mobile (390px) `/salud` y `/salud/ordenes` tienen scroll horizontal por botones/encabezados que no achican.
+
+---
+
+#### 30. Zapatillas (2026-09-28)
+
+**Objetivo:** llevar los km de cada par de zapatillas para saber cuándo rotar y cuándo cambiarlas (promocionado en la landing v3, `/v3`).
+
+**Funcionalidades (`/zapatillas`, sidebar debajo de Entrenamientos):**
+- Alta/edición con marca, modelo, apodo, uso (`ShoeUsage`: diario, series/tempo, fondos, competencia, trail), vida útil en km, km previos (si no es nueva), fecha y precio de compra, foto opcional y notas
+- **Catálogo** de ~60 modelos comunes en `config/running_shoes.php` (autocompletado con `<datalist>` por marca): al elegir uno se precargan uso y vida útil orientativa. Si el modelo no está, la vida útil se sugiere según el uso
+- **Imagen:** no hay API pública gratuita de zapatillas con fotos (Strava solo da marca/modelo; usar fotos de marcas/tiendas tiene problemas de derechos). Se resolvió con una ilustración SVG (`<x-shoe-illustration>`) que se pinta con el color elegido, y foto propia opcional guardada en disco privado (`shoes.photo`)
+- Asignación de zapatillas en alta/edición de entrenamiento y en "marcar como completado" (`workouts.shoe_id`, nullable); se preselecciona la predeterminada. En edición se mantiene la asignada aunque esté retirada
+- Por par: km totales (`initial_km` + entrenamientos completados), anillo de desgaste, estado (`ShoeCondition`: En forma / Cerca del límite ≥80% / Para retirar ≥100% / Retirada), km restantes, costo por km, último uso y reparto de km por tipo de entrenamiento (rotación)
+- Alertas de recambio en `/zapatillas` y en el dashboard (fuera del cache del dashboard); retirar/reactivar y marcar predeterminada (solo una por usuario)
+
+**Archivos principales:**
+- `app/Models/Shoe.php`, `app/Enums/{ShoeUsage,ShoeCondition}.php`, `app/Http/Controllers/ShoeController.php`, `app/Http/Requests/{Store,Update}ShoeRequest.php`
+- `resources/views/shoes/{index,partials/card,partials/form}.blade.php`, `resources/views/components/shoe-illustration.blade.php`, `resources/views/workouts/partials/shoe-select.blade.php`
+- 2 migraciones + `tests/Feature/{ShoeControllerTest,WorkoutShoeTest}.php`
+
+**Landing:** con esta funcionalidad disponible, la landing v3 pasa a ser la página principal (`/` → `resources/views/welcome.blade.php`). Las versiones anteriores de la landing se eliminaron; `/v1`, `/v2` y `/v3` redirigen con 301 a `/`. (Los prototipos HTML originales siguen en `landing/` como referencia.)
 
 ---
 

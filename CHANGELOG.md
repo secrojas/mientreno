@@ -18,6 +18,52 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [2026-09-28] - Zapatillas 👟
+
+### ✨ Agregado
+- Nueva sección **Zapatillas** (`/zapatillas`, en el sidebar debajo de Entrenamientos): alta con marca, modelo, apodo, uso, vida útil, km previos, fecha y precio de compra, foto opcional y notas
+- Catálogo de ~60 modelos comunes en `config/running_shoes.php`: al elegir uno se completan uso y vida útil orientativa. Editable sin tocar la base de datos
+- Ilustración SVG de zapatilla que se pinta con el color elegido; la foto propia (guardada en disco privado) la reemplaza
+- Cada entrenamiento puede tener zapatillas asignadas (alta, edición y "marcar como completado"); se preselecciona la predeterminada
+- Km por par (km previos + entrenamientos completados), estado (En forma / Cerca del límite desde el 80% / Para retirar), km restantes, costo por km, último uso y reparto por tipo de entrenamiento (rotación)
+- Alertas de recambio en `/zapatillas` y en el dashboard; retirar/reactivar pares y marcar uno como predeterminado
+
+---
+
+## [2026-09-28] - Landing v3 🚀
+
+### ✨ Agregado
+- Nueva landing en `/v3` (`resources/views/welcomev3.blade.php`), la v2 queda intacta en `/v2` para comparar
+- Hero con collage del producto (semana, zapatillas, apto médico, próximo turno), secciones destacadas de **Salud médica** y **Zapatillas**, reportes + modo coach en bento, FAQ en acordeón y CTA final
+- Mismos colores y tipografías de la marca; sin dependencias nuevas (CSS y JS inline), responsive y con `prefers-reduced-motion`
+- La sección de zapatillas de la landing se implementó en la app en la entrega siguiente (ver "Zapatillas 👟")
+- Con las zapatillas ya implementadas, la v3 pasa a ser la **página principal** (`/`, vista `welcome`). Las landings anteriores (v1 y v2) se eliminaron; `/v1`, `/v2` y `/v3` redirigen con 301 a `/`
+
+---
+
+## [2026-09-28] - Turnos Médicos 🩺
+
+### ✨ Agregado
+- Nueva pestaña **Turnos** en `/salud/turnos`: alta de turnos (con alta de médico en el mismo formulario), próximos turnos con cuenta regresiva e historial filtrable por médico y especialidad
+- "¿Cómo te fue?": los turnos que ya pasaron piden completar observaciones, indicaciones, estudios llevados y órdenes recibidas
+- Indicaciones con tipo (medicación, derivación, estudio, control, otro), fecha límite y tilde de hecho; sección de pendientes de todos los turnos
+- Derivaciones: "Agendar turno" desde la indicación crea el turno vinculado al anterior
+- Subida de órdenes desde el turno y descarga `.ics` para agregar el turno al calendario (con recordatorios)
+
+### 🔧 Cambiado
+- Las pestañas de `/salud` se unificaron en un partial y usan etiquetas cortas en mobile
+
+---
+
+## [2026-09-25] - Entrenamientos en el Reporte de Estudios 🏃
+
+### ✨ Agregado
+- Al compartir un Reporte de Estudios (`/salud`) se puede tildar "Incluir detalle de entrenamientos" y elegir el período (último mes, últimos 3 meses, últimos 6 meses)
+- El link público para el médico suma al final un resumen del período (km, tiempo, sesiones, pace, FC), volumen semanal y el detalle de cada entrenamiento completado
+- Nueva columna `medical_document_groups.training_period_months` (nullable)
+
+---
+
 ## [2026-06-03] - Módulo de Salud Médica 🏥
 
 ### ✨ Agregado

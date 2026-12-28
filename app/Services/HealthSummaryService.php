@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\MedicalDocumentType;
+use App\Models\MedicalAppointment;
 use App\Models\MedicalDocument;
 use App\Models\MedicalOrder;
 use App\Models\User;
@@ -12,6 +13,8 @@ class HealthSummaryService
 {
     /**
      * @return array{
+     *     upcomingAppointments: Collection<int, MedicalAppointment>,
+     *     awaitingFollowUp: int,
      *     alerts: Collection<int, MedicalDocument>,
      *     fitnessCertificate: ?MedicalDocument,
      *     recentDocuments: Collection<int, MedicalDocument>,
@@ -28,6 +31,13 @@ class HealthSummaryService
             ->get();
 
         return [
+            'upcomingAppointments' => $user->medicalAppointments()
+                ->upcoming()
+                ->with('doctor')
+                ->orderBy('scheduled_at')
+                ->limit(3)
+                ->get(),
+            'awaitingFollowUp' => $user->medicalAppointments()->awaitingFollowUp()->count(),
             'alerts' => $this->alerts($documents),
             'fitnessCertificate' => $documents->firstWhere('type', MedicalDocumentType::FitnessCertificate),
             'recentDocuments' => $documents->take(5),

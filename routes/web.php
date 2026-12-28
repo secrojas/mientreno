@@ -5,15 +5,15 @@ use App\Http\Controllers\Auth\v1\RegisterController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
-// Landing page
+// Landing page (v3: entrenamientos + salud + zapatillas)
 Route::get('/', function () {
     return view('welcome');
 })->name('welcome');
 
-// Landing page v2 (improved design)
-Route::get('/v2', function () {
-    return view('welcomev2');
-})->name('welcome.v2');
+// Previous landing versions were removed; keep old URLs working
+Route::permanentRedirect('/v1', '/');
+Route::permanentRedirect('/v2', '/');
+Route::permanentRedirect('/v3', '/');
 
 // Authentication routes (no business required)
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
@@ -54,6 +54,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/monthly/{year}/{month}/share', [\App\Http\Controllers\ReportController::class, 'shareMonthly'])->name('monthly.share');
     });
 
+    // Shoes
+    Route::prefix('zapatillas')->name('shoes.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ShoeController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\ShoeController::class, 'store'])->name('store');
+        Route::put('/{shoe}', [\App\Http\Controllers\ShoeController::class, 'update'])->name('update');
+        Route::delete('/{shoe}', [\App\Http\Controllers\ShoeController::class, 'destroy'])->name('destroy');
+        Route::patch('/{shoe}/predeterminada', [\App\Http\Controllers\ShoeController::class, 'makeDefault'])->name('default');
+        Route::patch('/{shoe}/retirar', [\App\Http\Controllers\ShoeController::class, 'toggleRetired'])->name('retire');
+        Route::get('/{shoe}/foto', [\App\Http\Controllers\ShoeController::class, 'photo'])->name('photo');
+    });
+
     // Medical records
     Route::prefix('salud')->name('medical.')->group(function () {
         Route::get('/', [\App\Http\Controllers\MedicalController::class, 'index'])->name('index');
@@ -79,6 +90,16 @@ Route::middleware('auth')->group(function () {
             Route::get('/{order}/descargar', [\App\Http\Controllers\MedicalOrderController::class, 'download'])->name('download');
             Route::get('/{order}/preview', [\App\Http\Controllers\MedicalOrderController::class, 'preview'])->name('preview');
             Route::delete('/{order}', [\App\Http\Controllers\MedicalOrderController::class, 'destroy'])->name('destroy');
+        });
+        Route::prefix('turnos')->name('appointments.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\MedicalAppointmentController::class, 'index'])->name('index');
+            Route::post('/', [\App\Http\Controllers\MedicalAppointmentController::class, 'store'])->name('store');
+            Route::put('/{appointment}', [\App\Http\Controllers\MedicalAppointmentController::class, 'update'])->name('update');
+            Route::delete('/{appointment}', [\App\Http\Controllers\MedicalAppointmentController::class, 'destroy'])->name('destroy');
+            Route::get('/{appointment}/calendario', [\App\Http\Controllers\MedicalAppointmentController::class, 'calendar'])->name('calendar');
+            Route::post('/{appointment}/indicaciones', [\App\Http\Controllers\MedicalAppointmentTaskController::class, 'store'])->name('tasks.store');
+            Route::patch('/indicaciones/{task}', [\App\Http\Controllers\MedicalAppointmentTaskController::class, 'toggle'])->name('tasks.toggle');
+            Route::delete('/indicaciones/{task}', [\App\Http\Controllers\MedicalAppointmentTaskController::class, 'destroy'])->name('tasks.destroy');
         });
         Route::prefix('grupos')->name('groups.')->group(function () {
             Route::post('/', [\App\Http\Controllers\MedicalDocumentGroupController::class, 'store'])->name('store');

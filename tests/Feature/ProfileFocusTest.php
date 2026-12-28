@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\MedicalDocumentType;
 use App\Enums\ProfileFocus;
 use App\Models\Business;
+use App\Models\MedicalAppointment;
 use App\Models\MedicalDocument;
 use App\Models\MedicalOrder;
 use App\Models\User;
@@ -140,6 +141,18 @@ class ProfileFocusTest extends TestCase
         Workout::factory()->for($user)->create(['status' => 'completed']);
 
         $this->actingAs($user)->get('/salud')->assertSee('Resumen de Entrenamiento');
+    }
+
+    public function test_health_dashboard_lists_own_upcoming_appointments(): void
+    {
+        $user = User::factory()->healthFocus()->create();
+        MedicalAppointment::factory()->for($user)->create(['reason' => 'Control anual', 'doctor_id' => null, 'scheduled_at' => now()->addWeek()]);
+        MedicalAppointment::factory()->create(['reason' => 'Turno ajeno', 'doctor_id' => null, 'scheduled_at' => now()->addWeek()]);
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertSee('Control anual')
+            ->assertDontSee('Turno ajeno')
+            ->assertSee(route('medical.appointments.index'));
     }
 
     public function test_health_focus_works_inside_a_business(): void

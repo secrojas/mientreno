@@ -2,6 +2,7 @@
 
 @php
     $alert = $health['alerts']->first();
+    $nextAppointment = $health['upcomingAppointments']->first();
 @endphp
 
 <a href="{{ route('medical.index') }}"
@@ -11,6 +12,8 @@
     <span>
         @if($alert)
             {{ $alert->type->label() }}: {{ $alert->isExpired() ? 'venció' : 'vence' }} el {{ $alert->expires_at->format('d/m/Y') }}
+        @elseif($nextAppointment)
+            Próximo turno: {{ $nextAppointment->title() }}, {{ $nextAppointment->scheduled_at->format('d/m H:i') }}
         @else
             Salud: {{ $health['totals']['documents'] }} {{ $health['totals']['documents'] === 1 ? 'estudio guardado' : 'estudios guardados' }}, sin vencimientos cercanos
         @endif
