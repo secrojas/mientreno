@@ -81,6 +81,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Zona horaria local
+    |--------------------------------------------------------------------------
+    |
+    | Los turnos se guardan con la hora tal como la escribe el usuario, así que
+    | se comparan contra la hora de esta zona y no contra UTC.
+    |
+    */
+
+    'local_timezone' => env('APP_LOCAL_TIMEZONE', 'America/Argentina/Buenos_Aires'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

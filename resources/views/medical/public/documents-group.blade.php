@@ -12,7 +12,7 @@
         <strong>Reporte de Estudios</strong> de {{ $group->user->name }}<br>
         <span style="font-size:0.85rem;">
             @if($group->doctor)
-                Para: Dr. {{ $group->doctor->name }}{{ $group->doctor->specialty ? ' — '.$group->doctor->specialty : '' }} &bull;
+                Para: {{ $group->doctor->name }}{{ $group->doctor->specialty ? ' — '.$group->doctor->specialty : '' }} &bull;
             @endif
             Expira: {{ $share->expires_at->format('d/m/Y H:i') }} &bull;
             Vistas: {{ $share->view_count }}
@@ -25,6 +25,13 @@
             {{ $group->user->health_insurance_provider ?: '—' }}
             @if($group->user->health_insurance_plan) &bull; Plan {{ $group->user->health_insurance_plan }} @endif
             @if($group->user->health_insurance_member_number) &bull; N° Credencial: {{ $group->user->health_insurance_member_number }} @endif
+        </div>
+    @endif
+
+    @if($group->appointment?->questions)
+        <div style="margin-bottom: 1.5rem;">
+            <strong>Preguntas para la consulta</strong>
+            <div style="white-space: pre-line;">{{ $group->appointment->questions }}</div>
         </div>
     @endif
 

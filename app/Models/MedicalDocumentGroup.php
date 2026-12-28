@@ -16,6 +16,7 @@ class MedicalDocumentGroup extends Model
     protected $fillable = [
         'user_id',
         'doctor_id',
+        'medical_appointment_id',
         'title',
         'notes',
         'training_period_months',
@@ -41,6 +42,11 @@ class MedicalDocumentGroup extends Model
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class);
+    }
+
+    public function appointment(): BelongsTo
+    {
+        return $this->belongsTo(MedicalAppointment::class, 'medical_appointment_id');
     }
 
     public function documents(): BelongsToMany

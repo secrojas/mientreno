@@ -101,6 +101,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/', [\App\Http\Controllers\MedicalAppointmentController::class, 'store'])->name('store');
             Route::put('/{appointment}', [\App\Http\Controllers\MedicalAppointmentController::class, 'update'])->name('update');
             Route::delete('/{appointment}', [\App\Http\Controllers\MedicalAppointmentController::class, 'destroy'])->name('destroy');
+            Route::get('/{appointment}/preparar', [\App\Http\Controllers\MedicalConsultationController::class, 'edit'])->name('prepare');
+            Route::put('/{appointment}/preparar', [\App\Http\Controllers\MedicalConsultationController::class, 'update'])->name('prepare.update');
             Route::get('/{appointment}/calendario', [\App\Http\Controllers\MedicalAppointmentController::class, 'calendar'])->name('calendar');
             Route::post('/{appointment}/indicaciones', [\App\Http\Controllers\MedicalAppointmentTaskController::class, 'store'])->name('tasks.store');
             Route::patch('/indicaciones/{task}', [\App\Http\Controllers\MedicalAppointmentTaskController::class, 'toggle'])->name('tasks.toggle');

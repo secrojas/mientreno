@@ -79,6 +79,7 @@
             @endif
 
             @if($isUpcoming)
+                <a href="{{ route('medical.appointments.prepare', $appointment) }}" class="btn-secondary text-sm px-3 py-2">Preparar</a>
                 <a href="{{ route('medical.appointments.calendar', $appointment) }}" class="btn-ghost text-sm px-3 py-2" title="Agregar al calendario">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>

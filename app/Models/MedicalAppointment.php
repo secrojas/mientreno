@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 class MedicalAppointment extends Model
 {
@@ -22,6 +24,7 @@ class MedicalAppointment extends Model
         'scheduled_at',
         'location',
         'reason',
+        'questions',
         'status',
         'observations',
     ];
@@ -32,6 +35,19 @@ class MedicalAppointment extends Model
             'scheduled_at' => 'datetime',
             'status' => AppointmentStatus::class,
         ];
+    }
+
+    /**
+     * Hora de reloj local, comparable con `scheduled_at`.
+     */
+    public static function localNow(): Carbon
+    {
+        return Carbon::parse(now(config('app.local_timezone'))->format('Y-m-d H:i:s'));
+    }
+
+    public function consultationReport(): HasOne
+    {
+        return $this->hasOne(MedicalDocumentGroup::class);
     }
 
     public function user(): BelongsTo
@@ -76,7 +92,7 @@ class MedicalAppointment extends Model
     public function scopeUpcoming(Builder $query): void
     {
         $query->where('status', AppointmentStatus::Scheduled)
-            ->where('scheduled_at', '>=', now());
+            ->where('scheduled_at', '>=', self::localNow());
     }
 
     /**
@@ -85,7 +101,7 @@ class MedicalAppointment extends Model
     public function scopeAwaitingFollowUp(Builder $query): void
     {
         $query->where('status', AppointmentStatus::Scheduled)
-            ->where('scheduled_at', '<', now());
+            ->where('scheduled_at', '<', self::localNow());
     }
 
     /**
@@ -93,7 +109,7 @@ class MedicalAppointment extends Model
      */
     public function isAwaitingFollowUp(): bool
     {
-        return $this->status === AppointmentStatus::Scheduled && $this->scheduled_at->isPast();
+        return $this->status === AppointmentStatus::Scheduled && $this->scheduled_at->lt(self::localNow());
     }
 
     public function title(): string
