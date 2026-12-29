@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Validation\Rule;
+
 class UpdateWorkoutRequest extends WorkoutRequest
 {
     /**
@@ -15,7 +17,7 @@ class UpdateWorkoutRequest extends WorkoutRequest
             'type' => $this->typeRules(),
             'duration' => ['required', 'integer', 'min:0'],
             'difficulty' => ['required', 'integer', 'min:1', 'max:5'],
-            'race_id' => ['nullable', 'exists:races,id'],
+            'race_id' => ['nullable', Rule::exists('races', 'id')->where('user_id', $this->user()->id)],
         ];
     }
 }

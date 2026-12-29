@@ -130,7 +130,7 @@ class WorkoutController extends Controller
         }
 
         $types = Workout::typeLabels();
-        $upcomingRaces = Auth::user()->races()->upcoming()->get();
+        $upcomingRaces = $this->selectableRaces($workout->race_id);
         $shoes = $this->selectableShoes($workout->shoe_id);
 
         return view('workouts.edit', compact('workout', 'types', 'upcomingRaces', 'shoes'));
@@ -257,6 +257,17 @@ class WorkoutController extends Controller
             ->orderByDesc('is_default')
             ->orderBy('brand')
             ->orderBy('model')
+            ->get();
+    }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Collection<int, \App\Models\Race>
+     */
+    private function selectableRaces(?int $currentRaceId): \Illuminate\Database\Eloquent\Collection
+    {
+        return Auth::user()->races()
+            ->where(fn ($query) => $query->where(fn ($query) => $query->upcoming())->when($currentRaceId, fn ($query) => $query->orWhere('id', $currentRaceId)))
+            ->orderBy('date')
             ->get();
     }
 }

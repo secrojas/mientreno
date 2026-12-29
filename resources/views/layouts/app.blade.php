@@ -106,7 +106,7 @@
                         </div>
 
                         <x-sidebar.group data-nav="training-secondary" title="Entrenamiento"
-                            :open="request()->routeIs('workouts.*', 'shoes.*', 'races.*', 'goals.*', 'reports.*', 'business.workouts.*', 'business.races.*', 'business.goals.*', 'business.reports.*')">
+                            :open="request()->routeIs('workouts.*', 'shoes.*', 'metas.*', 'races.*', 'goals.*', 'reports.*', 'business.workouts.*', 'business.metas.*', 'business.races.*', 'business.goals.*', 'business.reports.*')">
                             <x-sidebar.training-links />
                         </x-sidebar.group>
                     @else

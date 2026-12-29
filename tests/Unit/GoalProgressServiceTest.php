@@ -3,7 +3,6 @@
 namespace Tests\Unit;
 
 use App\Models\Goal;
-use App\Models\Race;
 use App\Models\User;
 use App\Models\Workout;
 use App\Services\GoalProgressService;
@@ -22,88 +21,6 @@ class GoalProgressServiceTest extends TestCase
         parent::setUp();
         $this->artisan('migrate:fresh');
         $this->service = new GoalProgressService;
-    }
-
-    public function test_calculate_race_progress_without_race_id_returns_zero()
-    {
-        $user = User::factory()->create();
-        $goal = Goal::factory()->raceGoal()->create([
-            'user_id' => $user->id,
-            'race_id' => null,
-        ]);
-
-        $progress = $this->service->calculateProgress($goal);
-
-        $this->assertEquals(0, $progress['current_value']);
-        $this->assertEquals(0, $progress['percentage']);
-    }
-
-    public function test_calculate_race_progress_without_race_workout_returns_zero()
-    {
-        $user = User::factory()->create();
-        $race = Race::factory()->create(['user_id' => $user->id]);
-        $goal = Goal::factory()->raceGoal()->create([
-            'user_id' => $user->id,
-            'race_id' => $race->id,
-            'target_value' => ['time' => 7200], // 2 horas
-        ]);
-
-        $progress = $this->service->calculateProgress($goal);
-
-        $this->assertEquals(0, $progress['current_value']);
-        $this->assertEquals(0, $progress['percentage']);
-    }
-
-    public function test_calculate_race_progress_when_goal_achieved()
-    {
-        $user = User::factory()->create();
-        $race = Race::factory()->create(['user_id' => $user->id]);
-        $goal = Goal::factory()->raceGoal()->create([
-            'user_id' => $user->id,
-            'race_id' => $race->id,
-            'target_value' => ['time' => 7200], // Target: 2 horas
-        ]);
-
-        // Crear workout de la carrera con tiempo mejor que el objetivo
-        Workout::factory()->create([
-            'user_id' => $user->id,
-            'race_id' => $race->id,
-            'type' => 'race',
-            'duration' => 6900, // 1h 55m (mejor que 2h)
-            'status' => 'completed',
-            'date' => Carbon::today(),
-        ]);
-
-        $progress = $this->service->calculateProgress($goal);
-
-        $this->assertEquals(6900, $progress['current_value']);
-        $this->assertEquals(100, $progress['percentage']);
-    }
-
-    public function test_calculate_race_progress_when_goal_not_achieved()
-    {
-        $user = User::factory()->create();
-        $race = Race::factory()->create(['user_id' => $user->id]);
-        $goal = Goal::factory()->raceGoal()->create([
-            'user_id' => $user->id,
-            'race_id' => $race->id,
-            'target_value' => ['time' => 7200], // Target: 2 horas
-        ]);
-
-        // Crear workout de la carrera con tiempo peor que el objetivo
-        Workout::factory()->create([
-            'user_id' => $user->id,
-            'race_id' => $race->id,
-            'type' => 'race',
-            'duration' => 8000, // 2h 13m (peor que 2h)
-            'status' => 'completed',
-            'date' => Carbon::today(),
-        ]);
-
-        $progress = $this->service->calculateProgress($goal);
-
-        $this->assertEquals(8000, $progress['current_value']);
-        $this->assertEquals(90, $progress['percentage']); // (7200/8000)*100 = 90%
     }
 
     public function test_calculate_distance_progress_for_weekly_goal()

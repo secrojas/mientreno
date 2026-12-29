@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Carbon\Carbon;
 
 class Race extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'user_id',
         'name',
@@ -54,7 +54,7 @@ class Race extends Model
     public function scopeUpcoming($query)
     {
         return $query->where('status', 'upcoming')
-            ->where('date', '>=', now())
+            ->whereDate('date', '>=', today())
             ->orderBy('date', 'asc');
     }
 
@@ -66,7 +66,7 @@ class Race extends Model
 
     public function scopePast($query)
     {
-        return $query->where('date', '<', now())
+        return $query->where(fn ($query) => $query->where('status', '!=', 'upcoming')->orWhereDate('date', '<', today()))
             ->orderBy('date', 'desc');
     }
 
@@ -89,16 +89,16 @@ class Race extends Model
 
     public function getDaysUntilAttribute(): ?int
     {
-        if (!$this->date || $this->status !== 'upcoming') {
+        if (! $this->date || $this->status !== 'upcoming') {
             return null;
         }
 
-        return now()->diffInDays($this->date, false);
+        return (int) today()->diffInDays($this->date, false);
     }
 
     public function getStatusLabelAttribute(): string
     {
-        return match($this->status) {
+        return match ($this->status) {
             'upcoming' => 'Próxima',
             'completed' => 'Completada',
             'dns' => 'No participó',
@@ -118,14 +118,14 @@ class Race extends Model
             42.2 => 'Maratón',
         ];
 
-        return $commonDistances[$this->distance] ?? $this->distance . ' km';
+        return $commonDistances[$this->distance] ?? $this->distance.' km';
     }
 
     // Helpers
 
     protected function formatTime(?int $seconds): string
     {
-        if (!$seconds) {
+        if (! $seconds) {
             return '–';
         }
 
@@ -134,25 +134,25 @@ class Race extends Model
         $secs = $seconds % 60;
 
         if ($hours > 0) {
-            return sprintf("%d:%02d:%02d", $hours, $minutes, $secs);
+            return sprintf('%d:%02d:%02d', $hours, $minutes, $secs);
         }
 
-        return sprintf("%d:%02d", $minutes, $secs);
+        return sprintf('%d:%02d', $minutes, $secs);
     }
 
     public function hasActualTime(): bool
     {
-        return !is_null($this->actual_time);
+        return ! is_null($this->actual_time);
     }
 
     public function isPast(): bool
     {
-        return $this->date < now();
+        return $this->date < today();
     }
 
     public function isUpcoming(): bool
     {
-        return $this->status === 'upcoming' && $this->date >= now();
+        return $this->status === 'upcoming' && $this->date >= today();
     }
 
     public static function statusOptions(): array

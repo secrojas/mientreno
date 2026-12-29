@@ -37,9 +37,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/workouts/{workout}/mark-completed', [\App\Http\Controllers\WorkoutController::class, 'markCompleted']);
     Route::post('/workouts/{workout}/mark-skipped', [\App\Http\Controllers\WorkoutController::class, 'markSkipped'])->name('workouts.mark-skipped');
 
-    // Other resources
-    Route::resource('races', \App\Http\Controllers\RaceController::class);
-    Route::resource('goals', \App\Http\Controllers\GoalController::class);
+    Route::get('/metas', [\App\Http\Controllers\MetasController::class, 'index'])->name('metas.index');
+    Route::get('/races', [\App\Http\Controllers\MetasController::class, 'redirect'])->name('races.index');
+    Route::get('/goals', [\App\Http\Controllers\MetasController::class, 'redirect'])->name('goals.index');
+    Route::resource('races', \App\Http\Controllers\RaceController::class)->except(['index', 'show']);
+    Route::resource('goals', \App\Http\Controllers\GoalController::class)->except(['index', 'show']);
 
     // Reports
     Route::prefix('reports')->name('reports.')->group(function () {
@@ -137,9 +139,11 @@ Route::prefix('{business}')->name('business.')->middleware(['auth', 'business.co
     Route::post('/workouts/{workout}/mark-completed', [\App\Http\Controllers\WorkoutController::class, 'markCompleted']);
     Route::post('/workouts/{workout}/mark-skipped', [\App\Http\Controllers\WorkoutController::class, 'markSkipped'])->name('workouts.mark-skipped');
 
-    // Races and Goals
-    Route::resource('races', \App\Http\Controllers\RaceController::class);
-    Route::resource('goals', \App\Http\Controllers\GoalController::class);
+    Route::get('/metas', [\App\Http\Controllers\MetasController::class, 'index'])->name('metas.index');
+    Route::get('/races', [\App\Http\Controllers\MetasController::class, 'redirect'])->name('races.index');
+    Route::get('/goals', [\App\Http\Controllers\MetasController::class, 'redirect'])->name('goals.index');
+    Route::resource('races', \App\Http\Controllers\RaceController::class)->except(['index', 'show']);
+    Route::resource('goals', \App\Http\Controllers\GoalController::class)->except(['index', 'show']);
 
     // Reports
     Route::prefix('reports')->name('reports.')->group(function () {

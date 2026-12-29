@@ -35,7 +35,7 @@ class DashboardController extends Controller
             'previousMonth' => $this->metricsService->getPeriodSummary($user, $today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()),
             'recentWorkouts' => $user->workouts()->completed()->orderByDesc('date')->orderByDesc('start_time')->limit(5)->get(),
             'nextRace' => $user->races()->upcoming()->first(),
-            'activeGoals' => $user->goals()->with('race')->active()->limit(3)->get(),
+            'activeGoals' => $user->goals()->active()->limit(3)->get(),
             'agenda' => $this->healthSummary->agenda($user),
         ];
 

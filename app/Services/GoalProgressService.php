@@ -14,52 +14,11 @@ class GoalProgressService
     public function calculateProgress(Goal $goal): array
     {
         return match ($goal->type) {
-            'race' => $this->calculateRaceProgress($goal),
             'distance' => $this->calculateDistanceProgress($goal),
             'pace' => $this->calculatePaceProgress($goal),
             'frequency' => $this->calculateFrequencyProgress($goal),
             default => ['current_value' => 0, 'percentage' => 0],
         };
-    }
-
-    /**
-     * Calcula el progreso de un goal de tipo "race"
-     * Busca workouts vinculados a la carrera asociada
-     */
-    protected function calculateRaceProgress(Goal $goal): array
-    {
-        if (! $goal->race_id) {
-            return ['current_value' => 0, 'percentage' => 0];
-        }
-
-        // Buscar workouts de tipo "race" vinculados a esta carrera
-        $raceWorkout = $goal->user->workouts()
-            ->completed()
-            ->where('race_id', $goal->race_id)
-            ->where('type', 'race')
-            ->orderBy('date', 'desc')
-            ->first();
-
-        if (! $raceWorkout) {
-            return ['current_value' => 0, 'percentage' => 0];
-        }
-
-        $targetTime = $goal->target_value['time'] ?? 0;
-        $actualTime = $raceWorkout->duration;
-
-        // El progreso es mejor si el tiempo es menor (más rápido)
-        // Si ya completó la carrera, calcular el porcentaje basado en el tiempo
-        if ($actualTime <= $targetTime) {
-            $percentage = 100;
-        } else {
-            // Si fue más lento, calcular cuánto se acercó
-            $percentage = min(100, round(($targetTime / $actualTime) * 100));
-        }
-
-        return [
-            'current_value' => $actualTime,
-            'percentage' => $percentage,
-        ];
     }
 
     /**

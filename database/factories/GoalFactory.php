@@ -38,19 +38,6 @@ class GoalFactory extends Factory
     }
 
     /**
-     * Indicate that the goal is for a race.
-     */
-    public function raceGoal(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'type' => 'race',
-            'race_id' => \App\Models\Race::factory(),
-            'title' => 'Completar carrera en tiempo objetivo',
-            'target_value' => ['time' => fake()->numberBetween(3600, 14400)], // 1h - 4h
-        ]);
-    }
-
-    /**
      * Indicate that the goal is for distance.
      */
     public function distanceGoal(): static

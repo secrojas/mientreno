@@ -3,12 +3,15 @@
 namespace App\Http\Requests;
 
 use App\Enums\Discipline;
+use App\Http\Requests\Concerns\ParsesDurations;
 use App\Models\Workout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 abstract class WorkoutRequest extends FormRequest
 {
+    use ParsesDurations;
+
     public function authorize(): bool
     {
         $workout = $this->route('workout');
@@ -24,11 +27,7 @@ abstract class WorkoutRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $duration = $this->input('duration');
-
-        if (is_string($duration) && preg_match('/^(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)$/', trim($duration), $parts)) {
-            $this->merge(['duration' => (int) $parts[1] * 3600 + (int) $parts[2] * 60 + (int) $parts[3]]);
-        }
+        $this->mergeDurations('duration');
 
         if ($this->isFunctional()) {
             $this->merge([

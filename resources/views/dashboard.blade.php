@@ -100,22 +100,31 @@
         <!-- Right Panel -->
         <div class="flex flex-col gap-6">
             <x-card title="Próxima carrera">
+                <x-slot:headerAction>
+                    <a href="{{ businessRoute('metas.index') }}" class="text-sm text-accent-secondary hover:text-accent-secondary/80 transition-colors">Ver metas</a>
+                </x-slot:headerAction>
+
                 @if($nextRace)
                     <div class="p-3 rounded-btn bg-bg-sidebar border border-border-subtle">
                         <div class="text-sm font-medium">{{ $nextRace->name }}</div>
                         <div class="text-xs text-text-muted mt-1">
-                            {{ $nextRace->date->format('d/m/Y') }} · {{ $nextRace->distance_label }} · en {{ (int) ceil($nextRace->days_until) }} días
+                            {{ $nextRace->date->format('d/m/Y') }} · {{ $nextRace->distance_label }} · {{ $nextRace->days_until === 0 ? 'hoy' : 'en '.$nextRace->days_until.' días' }}
                         </div>
+                        @if($nextRace->target_time)
+                            <div class="text-xs text-text-muted mt-1">
+                                Objetivo: <span class="font-mono">{{ $nextRace->formatted_target_time }}</span>
+                            </div>
+                        @endif
                     </div>
                 @else
                     <a href="{{ route('races.create') }}" class="text-sm text-accent-secondary">Agregar una carrera</a>
                 @endif
             </x-card>
 
-            <!-- Active Goals -->
-            <x-card title="Objetivos Activos" :subtitle="$activeGoals->count() . ' objetivo(s)'">
+            <!-- Constancia -->
+            <x-card title="Constancia" :subtitle="$activeGoals->count() . ' objetivo(s)'">
                 <x-slot:headerAction>
-                    <a href="{{ route('goals.index') }}" class="text-sm text-accent-secondary hover:text-accent-secondary/80 transition-colors">Ver todos</a>
+                    <a href="{{ businessRoute('metas.index') }}" class="text-sm text-accent-secondary hover:text-accent-secondary/80 transition-colors">Ver todos</a>
                 </x-slot:headerAction>
 
                 @if($activeGoals->count() > 0)
