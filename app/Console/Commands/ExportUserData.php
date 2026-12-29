@@ -26,8 +26,9 @@ class ExportUserData extends Command
         // Buscar usuario
         $user = User::where('email', $email)->first();
 
-        if (!$user) {
+        if (! $user) {
             $this->error("❌ Usuario con email '{$email}' no encontrado.");
+
             return 1;
         }
 
@@ -67,6 +68,9 @@ class ExportUserData extends Command
                 'duration' => $workout->duration,
                 'avg_pace' => $workout->avg_pace,
                 'avg_heart_rate' => $workout->avg_heart_rate,
+                'start_time' => $workout->start_time,
+                'calories' => $workout->calories,
+                'cadence' => $workout->cadence,
                 'elevation_gain' => $workout->elevation_gain,
                 'difficulty' => $workout->difficulty,
                 'notes' => $workout->notes,
@@ -114,13 +118,14 @@ class ExportUserData extends Command
                 $this->newLine();
                 $this->warn("⚠️  IMPORTANTE: El usuario tiene un avatar: {$user->avatar}");
                 $this->warn("   Debes copiar manualmente el archivo de storage/app/public/{$user->avatar}");
-                $this->warn("   a producción en la misma ruta.");
+                $this->warn('   a producción en la misma ruta.');
             }
 
             return 0;
 
         } catch (\Exception $e) {
             $this->error("❌ Error al guardar archivo: {$e->getMessage()}");
+
             return 1;
         }
     }
@@ -128,11 +133,11 @@ class ExportUserData extends Command
     private function formatBytes(int $bytes): string
     {
         if ($bytes >= 1048576) {
-            return round($bytes / 1048576, 2) . ' MB';
+            return round($bytes / 1048576, 2).' MB';
         } elseif ($bytes >= 1024) {
-            return round($bytes / 1024, 2) . ' KB';
+            return round($bytes / 1024, 2).' KB';
         }
 
-        return $bytes . ' bytes';
+        return $bytes.' bytes';
     }
 }

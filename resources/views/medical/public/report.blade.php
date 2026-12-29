@@ -17,6 +17,7 @@
         'recovery'     => 'Recuperación',
         'race'         => 'Carrera',
         'training_run' => 'Entrenamiento',
+        'functional' => 'Funcional',
     ];
 @endphp
 
@@ -185,9 +186,9 @@
                             <td style="padding:6px 10px;text-align:center;font-weight:700;{{ $i === 0 ? 'color:#D97706' : ($i === 1 ? 'color:#94A3B8' : ($i === 2 ? 'color:#B45309' : 'color:#CBD5E1')) }}">{{ $i + 1 }}</td>
                             <td style="padding:6px 10px;">{{ $workout->date->locale('es')->isoFormat('D MMM YYYY') }}</td>
                             <td style="padding:6px 10px;color:#64748B;">{{ $typeColors[$workout->type] ?? $workout->type_label }}</td>
-                            <td style="padding:6px 10px;text-align:right;font-weight:700;color:#D97706;">{{ number_format($workout->distance, 2) }} km</td>
+                            <td style="padding:6px 10px;text-align:right;font-weight:700;color:#D97706;">{{ $workout->isFunctional() ? '—' : number_format($workout->distance, 2).' km' }}</td>
                             <td style="padding:6px 10px;text-align:right;color:#64748B;">{{ $workout->formatted_duration }}</td>
-                            <td style="padding:6px 10px;text-align:right;color:#64748B;">{{ $workout->formatted_pace }}/km</td>
+                            <td style="padding:6px 10px;text-align:right;color:#64748B;">{{ $workout->isFunctional() ? '—' : $workout->formatted_pace.'/km' }}</td>
                             <td style="padding:6px 10px;text-align:right;{{ $workout->avg_heart_rate ? 'color:#EF4444;font-weight:600;' : 'color:#CBD5E1;' }}">
                                 {{ $workout->avg_heart_rate ? $workout->avg_heart_rate . ' bpm' : '—' }}
                             </td>

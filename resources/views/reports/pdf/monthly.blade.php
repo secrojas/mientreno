@@ -419,6 +419,7 @@
             'recovery'     => ['label' => 'Recuperación',        'hex' => '#059669', 'bg' => '#F0FDF4', 'text' => '#047857'],
             'race'         => ['label' => 'Carrera',             'hex' => '#DB2777', 'bg' => '#FDF2F8', 'text' => '#9D174D'],
             'training_run' => ['label' => 'Entrenamiento',       'hex' => '#0891B2', 'bg' => '#ECFEFF', 'text' => '#0E7490'],
+            'functional' => ['label' => 'Funcional',       'hex' => '#7C3AED', 'bg' => '#F5F3FF', 'text' => '#6D28D9'],
         ];
 
         $hasTrend  = $comparison['distance']['previous'] > 0;
@@ -648,7 +649,7 @@
                                     {{ $typeC['label'] }}
                                 </span>
                             </td>
-                            <td><strong>{{ number_format($workout->distance, 1) }} km</strong></td>
+                            <td><strong>{{ $workout->isFunctional() ? '—' : number_format($workout->distance, 1).' km' }}</strong></td>
                             <td>{{ $workout->formatted_duration }}</td>
                             <td>{{ $workout->formatted_pace }}</td>
                             <td>

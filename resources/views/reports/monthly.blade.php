@@ -14,6 +14,7 @@
         'recovery'     => ['label' => 'Recuperación',        'hex' => '#2DE38E'],
         'race'         => ['label' => 'Carrera',             'hex' => '#FF4FA3'],
         'training_run' => ['label' => 'Entrenamiento',       'hex' => '#06B6D4'],
+        'functional' => ['label' => 'Funcional',       'hex' => '#A78BFA'],
     ];
 
     // Week-by-week breakdown dentro del mes

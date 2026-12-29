@@ -19,7 +19,7 @@
     if ($workout) {
         $date = $date ?? $workout->date->format('d/m/Y');
         $type = $type ?? $workout->type;
-        $distance = $distance ?? $workout->distance;
+        $distance = $workout->isFunctional() ? null : ($distance ?? $workout->distance);
         $duration = $duration ?? $workout->duration;
         $pace = $pace ?? $workout->pace;
         $notes = $notes ?? $workout->notes;

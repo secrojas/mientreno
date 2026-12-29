@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CompleteWorkoutRequest;
+use App\Http\Requests\StoreWorkoutRequest;
+use App\Http\Requests\UpdateWorkoutRequest;
 use App\Models\Workout;
 use App\Services\GoalProgressService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 
 class WorkoutController extends Controller
 {
@@ -73,21 +75,9 @@ class WorkoutController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreWorkoutRequest $request)
     {
-        $validated = $request->validate([
-            'date' => 'required|date',
-            'type' => 'required|in:easy_run,intervals,tempo,long_run,recovery,race,training_run',
-            'status' => 'nullable|in:planned,completed',
-            'distance' => 'required|numeric|min:0|max:999', // Permite 0 para workouts planificados/salteados
-            'duration' => 'nullable|integer|min:0', // Permite 0 para workouts planificados/salteados
-            'avg_heart_rate' => 'nullable|integer|min:40|max:250',
-            'elevation_gain' => 'nullable|integer|min:0',
-            'difficulty' => 'nullable|integer|min:1|max:5',
-            'notes' => 'nullable|string|max:5000',
-            'race_id' => 'nullable|exists:races,id',
-            'shoe_id' => ['nullable', Rule::exists('shoes', 'id')->where('user_id', Auth::id())],
-        ]);
+        $validated = $request->validated();
 
         $validated['user_id'] = Auth::id();
         $validated['status'] = $validated['status'] ?? 'completed';
@@ -149,25 +139,14 @@ class WorkoutController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Workout $workout)
+    public function update(UpdateWorkoutRequest $request, Workout $workout)
     {
         // Verificar que el workout pertenece al usuario autenticado
         if ($workout->user_id !== Auth::id()) {
             abort(403);
         }
 
-        $validated = $request->validate([
-            'date' => 'required|date',
-            'type' => 'required|in:easy_run,intervals,tempo,long_run,recovery,race,training_run',
-            'distance' => 'required|numeric|min:0|max:999', // Permite 0 para workouts planificados/salteados
-            'duration' => 'required|integer|min:0', // Permite 0 para workouts planificados/salteados
-            'avg_heart_rate' => 'nullable|integer|min:40|max:250',
-            'elevation_gain' => 'nullable|integer|min:0',
-            'difficulty' => 'required|integer|min:1|max:5',
-            'notes' => 'nullable|string|max:5000',
-            'race_id' => 'nullable|exists:races,id',
-            'shoe_id' => ['nullable', Rule::exists('shoes', 'id')->where('user_id', Auth::id())],
-        ]);
+        $validated = $request->validated();
 
         // Recalcular pace solo si distance y duration son > 0
         if ($validated['distance'] > 0 && $validated['duration'] > 0) {
@@ -228,24 +207,14 @@ class WorkoutController extends Controller
     /**
      * Mark workout as completed
      */
-    public function markCompleted(Request $request, Workout $workout)
+    public function markCompleted(CompleteWorkoutRequest $request, Workout $workout)
     {
         // Verificar ownership
         if ($workout->user_id !== Auth::id()) {
             abort(403);
         }
 
-        $validated = $request->validate([
-            'distance' => 'required|numeric|min:0|max:999', // Permite 0
-            'duration' => 'required|integer|min:0', // Permite 0
-            'avg_heart_rate' => 'nullable|integer|min:40|max:250',
-            'elevation_gain' => 'nullable|integer|min:0',
-            'difficulty' => 'required|integer|min:1|max:5',
-            'notes' => 'nullable|string|max:5000',
-            'shoe_id' => ['nullable', Rule::exists('shoes', 'id')->where('user_id', Auth::id())],
-        ]);
-
-        $workout->markAsCompleted($validated);
+        $workout->markAsCompleted($request->validated());
 
         // Recalcular progreso de goals del usuario
         $this->goalProgressService->updateUserGoalsProgress(Auth::user());

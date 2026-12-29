@@ -37,13 +37,13 @@
                             </span>
                         </td>
                         <td style="padding:.75rem .5rem;text-align:right;font-weight:500;">
-                            {{ number_format($workout->distance, 2) }} km
+                            {{ $workout->isFunctional() ? '—' : number_format($workout->distance, 2).' km' }}
                         </td>
                         <td style="padding:.75rem .5rem;text-align:right;">
                             {{ $workout->formattedDuration }}
                         </td>
                         <td style="padding:.75rem .5rem;text-align:right;font-family:monospace;">
-                            {{ $workout->formattedPace }}/km
+                            {{ $workout->isFunctional() ? '—' : $workout->formattedPace.'/km' }}
                         </td>
                         <td style="padding:.75rem .5rem;text-align:center;">
                             @if($workout->difficulty)
@@ -80,7 +80,9 @@
 
     <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border-subtle);font-size:.85rem;color:var(--text-muted);">
         <strong>Total:</strong> {{ $workouts->count() }} {{ $workouts->count() === 1 ? 'entrenamiento' : 'entrenamientos' }}
-        • {{ number_format($workouts->sum('distance'), 2) }} km
+        @if($workouts->sum('distance') > 0)
+            • {{ number_format($workouts->sum('distance'), 2) }} km
+        @endif
         • {{ \Carbon\CarbonInterval::seconds($workouts->sum('duration'))->cascade()->forHumans(['short' => true]) }}
     </div>
 @endif

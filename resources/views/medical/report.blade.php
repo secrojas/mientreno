@@ -243,13 +243,13 @@
                                         <span class="text-xs text-text-muted">{{ $workout->type_label }}</span>
                                     </td>
                                     <td class="px-4 py-2.5 text-right font-bold text-amber-400">
-                                        {{ number_format($workout->distance, 2) }} km
+                                        {{ $workout->isFunctional() ? '—' : number_format($workout->distance, 2).' km' }}
                                     </td>
                                     <td class="px-4 py-2.5 text-right text-text-muted">
                                         {{ $workout->formatted_duration }}
                                     </td>
                                     <td class="px-4 py-2.5 text-right text-text-muted">
-                                        {{ $workout->formatted_pace }}/km
+                                        {{ $workout->isFunctional() ? '—' : $workout->formatted_pace.'/km' }}
                                     </td>
                                     <td class="px-4 py-2.5 text-right {{ $workout->avg_heart_rate ? 'text-red-400' : 'text-text-muted' }}">
                                         {{ $workout->avg_heart_rate ? $workout->avg_heart_rate . ' bpm' : '—' }}
@@ -287,6 +287,7 @@
                         'recovery'     => ['label' => 'Recuperación',      'color' => 'text-emerald-400','bg' => 'bg-emerald-400/10'],
                         'race'         => ['label' => 'Carrera',           'color' => 'text-pink-400',   'bg' => 'bg-pink-400/10'],
                         'training_run' => ['label' => 'Entrenamiento',     'color' => 'text-cyan-400',   'bg' => 'bg-cyan-400/10'],
+                        'functional' => ['label' => 'Funcional',     'color' => 'text-blue-400',   'bg' => 'bg-blue-400/10'],
                     ];
                 @endphp
 

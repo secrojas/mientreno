@@ -98,6 +98,7 @@
                             'recovery' => 'Recuperación',
                             'race' => 'Carrera',
                             'training_run' => 'Entrenamiento General',
+                            'functional' => 'Funcional',
                         ];
                         $label = $typeLabels[$type] ?? $type;
                     @endphp

@@ -142,6 +142,7 @@
         'recovery'     => ['label' => 'Recuperación',        'hex' => '#059669'],
         'race'         => ['label' => 'Carrera',             'hex' => '#DB2777'],
         'training_run' => ['label' => 'Entrenamiento',       'hex' => '#0891B2'],
+        'functional' => ['label' => 'Funcional',       'hex' => '#7C3AED'],
     ];
 @endphp
 
@@ -395,9 +396,9 @@
                     <td class="{{ $rankClass }}" style="text-align: center;">{{ $i + 1 }}</td>
                     <td>{{ $workout->date->locale('es')->isoFormat('D MMM YYYY') }}</td>
                     <td>{{ $workout->type_label }}</td>
-                    <td class="r km-val">{{ number_format($workout->distance, 2) }} km</td>
+                    <td class="r km-val">{{ $workout->isFunctional() ? '—' : number_format($workout->distance, 2).' km' }}</td>
                     <td class="r">{{ $workout->formatted_duration }}</td>
-                    <td class="r">{{ $workout->formatted_pace }}/km</td>
+                    <td class="r">{{ $workout->isFunctional() ? '—' : $workout->formatted_pace.'/km' }}</td>
                     <td class="r {{ $workout->avg_heart_rate ? 'hr-cell' : '' }}" style="{{ !$workout->avg_heart_rate ? 'color: #D1D5DB;' : '' }}">
                         {{ $workout->avg_heart_rate ? $workout->avg_heart_rate . ' bpm' : '&mdash;' }}
                     </td>

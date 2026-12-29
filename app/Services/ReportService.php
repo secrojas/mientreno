@@ -336,7 +336,7 @@ class ReportService
         }
 
         // Insight 1: Mejor entrenamiento del período (mayor distancia)
-        $bestWorkout = $completedWorkouts->sortByDesc('distance')->first();
+        $bestWorkout = $completedWorkouts->where('distance', '>', 0)->sortByDesc('distance')->first();
         if ($bestWorkout) {
             $insights[] = [
                 'icon' => '🏆',

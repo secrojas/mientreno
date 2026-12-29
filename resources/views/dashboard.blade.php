@@ -110,7 +110,7 @@
                                 @endif
                             </div>
                             <div class="font-mono text-sm">
-                                <strong>{{ $workout->distance }}</strong> km
+                                <strong>{{ $workout->isFunctional() ? '—' : $workout->distance.' km' }}</strong>
                             </div>
                             <div class="font-mono text-sm text-accent-secondary">
                                 {{ $workout->formatted_pace }}

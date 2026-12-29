@@ -6,7 +6,7 @@
                 Mis Entrenamientos
             </h1>
             <p class="text-responsive-sm text-text-muted">
-                Historial completo de tus sesiones de running.
+                Historial completo de tus sesiones.
             </p>
         </div>
         <a href="{{ route('workouts.create') }}" class="btn-primary w-full sm:w-auto justify-center">
@@ -195,7 +195,7 @@
                         @endif
                     </div>
                     <div>
-                        <span class="font-mono font-semibold">{{ $workout->distance }}</span>
+                        <span class="font-mono font-semibold">{{ $workout->isFunctional() ? '—' : $workout->distance }}</span>
                         <span class="text-xs text-text-muted"> km</span>
                     </div>
                     <div class="font-mono">
@@ -270,7 +270,7 @@
                     :workout="$workout"
                     :date="$workout->date->format('d/m/Y')"
                     :type="$workout->type_label . ($workout->isPlanned() ? ' (Planificado)' : ($workout->isSkipped() ? ' (Saltado)' : ''))"
-                    :distance="$workout->distance"
+                    :distance="$workout->isFunctional() ? null : $workout->distance"
                     :duration="$workout->formatted_duration"
                     :pace="$workout->formatted_pace"
                     :notes="$workout->notes ?? $workout->skip_reason"
@@ -321,7 +321,7 @@
             </svg>
             <h3 class="text-lg font-semibold mb-2">No hay entrenamientos registrados</h3>
             <p class="text-text-muted text-sm mb-6">
-                Empezá a registrar tus sesiones de running para ver tu progreso.
+                Empezá a registrar tus sesiones para ver tu progreso.
             </p>
             <a href="{{ route('workouts.create') }}" class="btn-primary inline-flex">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">

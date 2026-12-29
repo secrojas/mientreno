@@ -182,7 +182,7 @@
                                                 {{ $workout->type_label }}{{ $workout->is_race ? ' 🏁' : '' }}
                                             </span>
                                         </td>
-                                        <td style="padding:.5rem;text-align:right;font-weight:500;white-space:nowrap;">{{ number_format($workout->distance, 2) }} km</td>
+                                        <td style="padding:.5rem;text-align:right;font-weight:500;white-space:nowrap;">{{ $workout->isFunctional() ? '—' : number_format($workout->distance, 2).' km' }}</td>
                                         <td style="padding:.5rem;text-align:right;">{{ $workout->formatted_duration }}</td>
                                         <td style="padding:.5rem;text-align:right;font-family:monospace;white-space:nowrap;">{{ $workout->formatted_pace }}</td>
                                         <td style="padding:.5rem;text-align:right;white-space:nowrap;color:{{ $workout->avg_heart_rate ? '#F87171' : 'var(--text-muted)' }};">

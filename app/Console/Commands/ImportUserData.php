@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Models\User;
 use App\Models\Workout;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class ImportUserData extends Command
@@ -46,9 +45,10 @@ class ImportUserData extends Command
 
         // Leer archivo
         try {
-            if (!Storage::disk('local')->exists($filePath)) {
+            if (! Storage::disk('local')->exists($filePath)) {
                 $this->error("❌ Archivo no encontrado: {$filePath}");
-                $this->line("   Ruta esperada: " . Storage::disk('local')->path($filePath));
+                $this->line('   Ruta esperada: '.Storage::disk('local')->path($filePath));
+
                 return 1;
             }
 
@@ -56,21 +56,23 @@ class ImportUserData extends Command
             $data = json_decode($json, true);
 
             if (json_last_error() !== JSON_ERROR_NONE) {
-                $this->error("❌ Error al leer JSON: " . json_last_error_msg());
+                $this->error('❌ Error al leer JSON: '.json_last_error_msg());
+
                 return 1;
             }
 
-            $this->info("✓ Archivo cargado correctamente");
+            $this->info('✓ Archivo cargado correctamente');
             $this->info("  Exportado el: {$data['exported_at']}");
             $this->newLine();
 
         } catch (\Exception $e) {
             $this->error("❌ Error al leer archivo: {$e->getMessage()}");
+
             return 1;
         }
 
         // Mostrar info del usuario
-        $this->line("👤 Usuario a importar:");
+        $this->line('👤 Usuario a importar:');
         $this->line("   Nombre: {$data['user']['name']}");
         $this->line("   Email: {$data['user']['email']}");
         $this->line("   Workouts: {$data['stats']['total_workouts']}");
@@ -79,19 +81,20 @@ class ImportUserData extends Command
         // Procesar usuario
         $userId = null;
 
-        if (!$skipUser) {
+        if (! $skipUser) {
             $userId = $this->processUser($data['user'], $businessId, $dryRun);
 
-            if (!$userId) {
+            if (! $userId) {
                 return 1;
             }
         } else {
             // Si se omite usuario, buscar por email
             $existingUser = User::where('email', $data['user']['email'])->first();
 
-            if (!$existingUser) {
-                $this->error("❌ No se puede omitir usuario porque no existe en la BD.");
-                $this->line("   Ejecuta sin --skip-user para crear el usuario.");
+            if (! $existingUser) {
+                $this->error('❌ No se puede omitir usuario porque no existe en la BD.');
+                $this->line('   Ejecuta sin --skip-user para crear el usuario.');
+
                 return 1;
             }
 
@@ -133,7 +136,7 @@ class ImportUserData extends Command
         if ($existingUser) {
             $this->stats['user_existed'] = true;
             $this->warn("⚠️  El usuario ya existe: {$existingUser->name} (ID: {$existingUser->id})");
-            $this->line("   Se omitirá la creación del usuario y se usará el existente para los workouts.");
+            $this->line('   Se omitirá la creación del usuario y se usará el existente para los workouts.');
             $this->newLine();
 
             return $existingUser->id;
@@ -155,7 +158,7 @@ class ImportUserData extends Command
             'email_verified_at' => $userData['email_verified_at'],
         ];
 
-        if (!$dryRun) {
+        if (! $dryRun) {
             try {
                 $newUser = User::create($userToCreate);
                 $this->stats['user_created'] = true;
@@ -166,11 +169,13 @@ class ImportUserData extends Command
 
             } catch (\Exception $e) {
                 $this->error("❌ Error creando usuario: {$e->getMessage()}");
+
                 return null;
             }
         }
 
         $this->stats['user_created'] = true;
+
         return 1; // ID ficticio para dry-run
     }
 
@@ -182,8 +187,9 @@ class ImportUserData extends Command
                 ->where('date', $workoutData['date'])
                 ->exists();
 
-            if ($exists && !$force) {
+            if ($exists && ! $force) {
                 $this->stats['workouts_duplicates']++;
+
                 return;
             }
 
@@ -198,6 +204,9 @@ class ImportUserData extends Command
                 'duration' => $workoutData['duration'],
                 'avg_pace' => $workoutData['avg_pace'],
                 'avg_heart_rate' => $workoutData['avg_heart_rate'],
+                'start_time' => $workoutData['start_time'] ?? null,
+                'calories' => $workoutData['calories'] ?? null,
+                'cadence' => $workoutData['cadence'] ?? null,
                 'elevation_gain' => $workoutData['elevation_gain'],
                 'difficulty' => $workoutData['difficulty'],
                 'notes' => $workoutData['notes'],
@@ -209,7 +218,7 @@ class ImportUserData extends Command
                 'race_id' => null,
             ];
 
-            if (!$dryRun) {
+            if (! $dryRun) {
                 if ($exists && $force) {
                     // Eliminar existente
                     Workout::where('user_id', $userId)
@@ -263,7 +272,7 @@ class ImportUserData extends Command
             $this->info('✅ Importación completada exitosamente');
         }
 
-        if ($this->stats['workouts_duplicates'] > 0 && !$dryRun) {
+        if ($this->stats['workouts_duplicates'] > 0 && ! $dryRun) {
             $this->newLine();
             $this->comment('💡 Hay duplicados omitidos. Usa --force para sobrescribirlos');
         }

@@ -71,7 +71,7 @@ class CompletedOnlyMetricsTest extends TestCase
             ->get(route('workouts.create'));
 
         $response->assertOk();
-        $this->assertDurationFields($response->getContent(), 1, 3, 24);
+        $response->assertSee('value="1:03:24"', false);
     }
 
     public function test_edit_form_keeps_the_corrected_duration_after_a_validation_error(): void
@@ -84,7 +84,7 @@ class CompletedOnlyMetricsTest extends TestCase
             ->get(route('workouts.edit', $workout));
 
         $response->assertOk();
-        $this->assertDurationFields($response->getContent(), 1, 3, 24);
+        $response->assertSee('value="1:03:24"', false);
     }
 
     public function test_race_form_accepts_a_distance_outside_the_common_ones(): void
@@ -104,12 +104,5 @@ class CompletedOnlyMetricsTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('races', ['user_id' => $user->id, 'distance' => 27.5]);
-    }
-
-    private function assertDurationFields(string $html, int $hours, int $minutes, int $seconds): void
-    {
-        foreach (['hours' => $hours, 'minutes' => $minutes, 'seconds' => $seconds] as $id => $value) {
-            $this->assertMatchesRegularExpression('/id="'.$id.'"[^>]*value="'.$value.'"/', $html);
-        }
     }
 }

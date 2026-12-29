@@ -46,6 +46,18 @@ class WorkoutFactory extends Factory
     }
 
     /**
+     * Indicate that the workout is a functional training session.
+     */
+    public function functional(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'type' => 'functional',
+            'distance' => 0,
+            'avg_pace' => null,
+        ]);
+    }
+
+    /**
      * Indicate that the workout is planned.
      */
     public function planned(): static

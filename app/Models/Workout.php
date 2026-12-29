@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Discipline;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,10 @@ class Workout extends Model
         'shoe_id',
         'date',
         'type',
+        'discipline',
+        'start_time',
+        'calories',
+        'cadence',
         'status',
         'distance',
         'planned_distance',
@@ -32,7 +37,14 @@ class Workout extends Model
         'is_race',
     ];
 
+    protected $attributes = [
+        'discipline' => 'running',
+    ];
+
     protected $casts = [
+        'discipline' => Discipline::class,
+        'calories' => 'integer',
+        'cadence' => 'integer',
         'date' => 'date',
         'distance' => 'decimal:2',
         'duration' => 'integer',
@@ -44,6 +56,18 @@ class Workout extends Model
         'route' => 'array',
         'is_race' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Workout $workout) {
+            $workout->discipline = Discipline::fromType($workout->type);
+        });
+    }
+
+    public function isFunctional(): bool
+    {
+        return $this->discipline === Discipline::Functional;
+    }
 
     // Relaciones
 
@@ -192,6 +216,7 @@ class Workout extends Model
             'tempo' => 'Ritmo Sostenido',
             'recovery' => 'Recuperación',
             'race' => 'Carrera/Competencia',
+            'functional' => 'Funcional',
         ];
     }
 
