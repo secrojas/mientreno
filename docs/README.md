@@ -8,7 +8,7 @@ Bienvenido a la documentación técnica de **MiEntreno**, una aplicación web pa
 
 ### Para Desarrolladores Nuevos
 
-1. **Lee primero**: `PROJECT_STATUS.md` - para entender dónde estamos
+1. **Lee primero**: `PLAN_ENTRENAMIENTOS.md` - para retomar; `PROJECT_STATUS.md` para el historial
 2. **Arquitectura**: `ARCHITECTURE.md` - para entender cómo está diseñado todo
 3. **Plan de trabajo**: `ROADMAP.md` - para ver qué sigue
 4. **Log de sesiones**: `SESSION_LOG.md` - para seguir el progreso
@@ -139,6 +139,18 @@ php artisan serve
 - Cálculos (pace, duración)
 - Dashboard integration
 - Ejemplos de uso
+
+### `METAS.md`
+**Qué es**: Carreras y objetivos de constancia.
+
+**Cuándo leerlo**:
+- Antes de tocar carreras, objetivos o su progreso
+
+### `PLAN_ENTRENAMIENTOS.md`
+**Qué es**: Estado de las mejoras de entrenamientos, pendientes y cómo trabajar.
+
+**Cuándo leerlo**:
+- **Primero**, para retomar el desarrollo
 
 ### `DEPLOY_CPANEL.md`
 **Qué es**: Guía completa de deploy en hosting compartido con cPanel.
@@ -413,5 +425,5 @@ El objetivo es crear una herramienta que:
 
 ---
 
-**Última actualización**: 2026-12-28
+**Última actualización**: 2026-12-29
 **Versión del proyecto**: 0.2.0 (Fase 1 Completada - MVP Workouts)

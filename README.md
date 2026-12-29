@@ -16,9 +16,8 @@ Diseñada para corredores individuales y grupos de entrenamiento, con soporte mu
 ## 🏃 Características
 
 ### Para Corredores
-- **Registro de entrenamientos**: Distancia, tiempo, pace, tipo, dificultad y notas
-- **Gestión de carreras**: Próximas y pasadas, con tiempos objetivo y reales
-- **Objetivos personales**: Metas de distancia, pace, frecuencia o carreras específicas
+- **Registro de entrenamientos**: running y funcional, con duración, pace, FC, calorías, esfuerzo y notas
+- **Metas**: carreras (tiempo objetivo y real) y objetivos de constancia (distancia, pace, frecuencia)
 - **Métricas automáticas**: Totalizadores semanales/mensuales, pace promedio, racha
 - **Dashboard personalizado**: Vista clara de tu progreso y actividad reciente
 

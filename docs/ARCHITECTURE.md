@@ -110,7 +110,11 @@ workouts
 ├── user_id
 ├── training_group_id (nullable)  // Si fue entrenamiento grupal
 ├── date                          // Fecha del entrenamiento
-├── type                          // 'easy_run', 'intervals', 'tempo', 'long_run', 'race'
+├── type                          // ver WORKOUTS.md; incluye 'functional'
+├── discipline                    // 'running' | 'functional', derivada de type
+├── status                        // 'planned', 'completed', 'skipped'
+├── start_time, calories, cadence (nullable)
+├── shoe_id (nullable)
 ├── distance                      // En kilómetros (decimal)
 ├── duration                      // En segundos (integer)
 ├── avg_pace                      // Calculado: duration / distance (en seg/km)
@@ -157,55 +161,50 @@ races
 ├── distance                // Distancia oficial (5K, 10K, 21K, 42K, etc.)
 ├── date                    // Fecha de la carrera
 ├── location                // Ciudad/lugar
-├── status                  // 'upcoming', 'completed', 'cancelled'
+├── status                  // 'upcoming', 'completed', 'dns', 'dnf'
 ├── target_time (nullable)  // Tiempo objetivo (en segundos)
 ├── actual_time (nullable)  // Tiempo real (si ya corrió)
 ├── position (nullable)     // Posición general
-├── category_position (nullable)
-├── bib_number (nullable)   // Número de dorsal
 ├── notes (text)
-├── workout_id (nullable)   // Link al workout si lo registró
 └── timestamps
 ```
 
 **Relaciones**:
 - `belongsTo(User::class)`
-- `hasOne(Workout::class)` - el entrenamiento asociado si existe
+- `hasMany(Workout::class)` - vinculados por `workouts.race_id`
 
 ---
 
 ### 5. Goal (Objetivos)
 
-Metas que se propone el corredor.
+Objetivos de constancia. Las carreras son su propia meta (ver METAS.md).
 
 ```php
 goals
 ├── id
 ├── user_id
-├── type                    // 'race', 'distance', 'pace', 'frequency'
-├── title                   // "Correr 10K sub 50 minutos"
+├── type                    // 'distance', 'pace', 'frequency'
+├── title                   // "Correr 50 km por semana"
 ├── description (text)
 ├── target_value (JSON)     // Valor objetivo según el tipo
 │   ├── distance (for distance goals)
-│   ├── time (for race goals)
 │   ├── pace (for pace goals)
-│   └── sessions_per_week (for frequency goals)
+│   └── sessions + period (for frequency goals)
 ├── target_date (nullable)  // Fecha límite
-├── status                  // 'active', 'completed', 'abandoned'
+├── status                  // 'active', 'completed', 'abandoned', 'paused'
 ├── progress (JSON)         // Progreso actual
-├── race_id (nullable)      // Si está asociado a una carrera
+├── race_id (nullable)      // Columna heredada, sin uso en formularios
 └── timestamps
 ```
 
 **Tipos de objetivos**:
-- `race`: Completar una carrera en X tiempo
 - `distance`: Correr X km por semana/mes
 - `pace`: Mejorar pace promedio a X:XX/km
 - `frequency`: Entrenar X veces por semana
 
 **Relaciones**:
 - `belongsTo(User::class)`
-- `belongsTo(Race::class)` - si el objetivo es una carrera específica
+- `belongsTo(Race::class)` - heredada
 
 ---
 
@@ -350,7 +349,7 @@ training_plans
 - `DELETE /{business}/workouts/{id}` - Eliminar
 
 ### Races
-- `GET /{business}/races` - Lista de carreras
+- `GET /{business}/metas` - Carreras y constancia
 - `POST /{business}/races` - Crear carrera
 - Similar CRUD
 

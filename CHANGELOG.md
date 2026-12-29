@@ -21,6 +21,30 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## [2026-12-29] - Entrenamientos y Metas
+
+### ✨ Agregado
+- Disciplina **funcional** además de running; hora de inicio, calorías y cadencia
+- Dashboard con semana y mes comparados contra el mismo tramo anterior, y salud del mes
+- Sección **Metas**, que une Carreras y Objetivos de constancia
+
+### 🔧 Cambiado
+- La duración y los tiempos de carrera se cargan como `h:mm:ss`
+- Formularios de carreras y objetivos a dos columnas
+- Se elimina el tipo de objetivo "carrera"; los existentes pasaron a sus carreras
+
+### 🐛 Corregido
+- Objetivos y totales cuentan solo entrenamientos completados
+- La duración se perdía al fallar la validación
+- Editar un entrenamiento de una carrera pasada borraba el vínculo
+- Los formularios aceptaban carreras de otro usuario
+
+### 🗄️ Base de datos
+- `workouts`: `discipline`, `start_time`, `calories`, `cadence` y tipo `functional`
+- `goals.type` sin `race`; respaldo en `goals_race_backup`
+
+---
+
 ## [2026-12-28] - Foco de perfil y Salud Médica 🧭
 
 ### ✨ Agregado

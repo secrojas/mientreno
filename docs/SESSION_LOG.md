@@ -1164,4 +1164,27 @@ En producción, 225 tests en verde, datos verificados sin pérdidas.
 
 ---
 
-**Última actualización**: 2026-12-28
+## Sesión 13 - 2026-12-29
+
+### Objetivos de la sesión
+- Corregir los datos de entrenamientos, sumar funcional, mejorar el dashboard y unificar carreras y objetivos
+
+### Lo que se hizo
+- Fases 0 a 3 de [PLAN_ENTRENAMIENTOS.md](PLAN_ENTRENAMIENTOS.md), todas en producción
+- Migración de 5 objetivos de carrera: consulta previa, backup, ensayo con datos reales, deploy y verificación
+- Prueba de Metas en navegador local
+
+### Aprendizajes
+- Mirar los datos reales antes de escribir la migración: definió la regla de vínculo por fecha
+- El webhook de deploy puede fallar por el firewall del hosting: verificar siempre el commit en el servidor
+
+### Estado al final de la sesión
+En producción (`fe50a8f`), 265 tests en verde, sin pérdida de datos.
+
+### Próximos pasos
+- Importación desde el reloj en pausa
+- Correcciones menores listadas en el plan
+
+---
+
+**Última actualización**: 2026-12-29

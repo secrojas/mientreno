@@ -6,7 +6,13 @@
 
 ---
 
-## Estado Actual (2026-12-28)
+## Estado Actual (2026-12-29)
+
+### ✨ ENTRENAMIENTOS Y METAS ✅ (2026-12-29, en producción)
+
+Disciplina funcional, dashboard semana/mes y sección Metas. Detalle en [WORKOUTS.md](WORKOUTS.md) y [METAS.md](METAS.md). Suite: 265 tests en verde.
+
+**En pausa**: importación desde el reloj. **Para retomar**: [PLAN_ENTRENAMIENTOS.md](PLAN_ENTRENAMIENTOS.md).
 
 ### ✨ FASE 2 COMPLETADA - Races & Goals ✅
 ### ✨ UX IMPROVEMENTS COMPLETADAS ✅
