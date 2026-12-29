@@ -15,8 +15,8 @@
         </div>
     </header>
 
-    @if($health['totals']['documents'] > 0 || $health['upcomingAppointments']->isNotEmpty())
-        <x-health-strip :health="$health" />
+    @if($health['totals']['documents'] > 0 || $agenda['appointments']->isNotEmpty() || $agenda['tasks']->isNotEmpty())
+        <x-health-strip :health="$health" :agenda="$agenda" />
     @endif
 
     <!-- Shoes alert -->
@@ -46,105 +46,72 @@
         </a>
     @endif
 
-    <!-- Metric Cards -->
-    <section class="grid-responsive-4 gap-4 mb-6">
-        @php
-            $hours = floor($weekStats['total_duration'] / 3600);
-            $minutes = floor(($weekStats['total_duration'] % 3600) / 60);
-            $avgMinutes = $weekStats['avg_pace'] ? floor($weekStats['avg_pace'] / 60) : 0;
-            $avgSeconds = $weekStats['avg_pace'] ? $weekStats['avg_pace'] % 60 : 0;
-        @endphp
-
-        <x-metric-card
-            label="Km esta semana"
-            :value="number_format($weekStats['total_distance'], 1)"
-            :subtitle="$weekStats['total_workouts'] . ' ' . ($weekStats['total_workouts'] === 1 ? 'sesión' : 'sesiones')"
-        />
-
-        <x-metric-card
-            label="Tiempo total"
-            :value="($hours > 0 ? $hours . 'h ' : '') . $minutes . 'm'"
-            :subtitle="'Semana ' . now()->isoWeek"
-        />
-
-        <x-metric-card
-            label="Pace medio"
-            :value="$weekStats['avg_pace'] ? $avgMinutes . ':' . str_pad($avgSeconds, 2, '0', STR_PAD_LEFT) : '–'"
-            :subtitle="$weekStats['avg_pace'] ? 'min/km' : 'Sin entrenamientos'"
-        />
-
-        <x-metric-card
-            label="Próxima carrera"
-            :value="$nextRace ? $nextRace->name : '—'"
-            :subtitle="$nextRace ? 'en ' . $nextRace->days_until . ' días (' . $nextRace->date->format('d/m') . ')' : 'Agregá una carrera'"
-            accent="primary"
-        />
+    <!-- Semana y mes -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <x-period-summary title="Esta semana" comparedTo="que la semana pasada a esta altura" :current="$week" :previous="$previousWeek" />
+        <x-period-summary :title="ucfirst(now()->locale('es')->monthName)" comparedTo="que el mes pasado a esta altura" :current="$month" :previous="$previousMonth" />
     </section>
 
     <!-- Main Content -->
     <section class="grid grid-cols-1 lg:grid-cols-[2fr_1.2fr] gap-6">
-        <!-- Recent Workouts -->
-        <x-card title="Entrenamientos recientes" subtitle="Tus últimas 5 sesiones.">
+        <x-card title="Entrenamientos recientes" subtitle="Tus últimas 5 sesiones completadas.">
             <x-slot:headerAction>
                 <a href="{{ route('workouts.index') }}" class="text-sm text-accent-secondary hover:text-accent-secondary/80 transition-colors">Ver todos</a>
             </x-slot:headerAction>
 
-            @if($recentWorkouts->count() > 0)
-                <!-- Desktop: Table view -->
-                <div class="hidden md:grid gap-2">
-                    @foreach($recentWorkouts as $workout)
-                        <a href="{{ route('workouts.edit', $workout) }}"
-                           class="grid grid-cols-[80px_1fr_80px_80px] gap-3 p-3 rounded-btn
-                                  bg-bg-sidebar border border-border-subtle
-                                  hover:bg-bg-sidebar/70 hover:border-accent-primary/30
-                                  transition-all duration-150 items-center">
-                            <div class="font-mono text-sm text-text-muted">
-                                {{ $workout->date->format('d/m') }}
-                            </div>
-                            <div class="min-w-0">
-                                <div class="text-sm font-medium truncate">{{ $workout->type_label }}</div>
-                                @if($workout->notes)
-                                    <div class="text-xs text-text-muted mt-0.5 truncate">
-                                        {{ Str::limit($workout->notes, 40) }}
-                                    </div>
-                                @endif
-                            </div>
-                            <div class="font-mono text-sm">
-                                <strong>{{ $workout->isFunctional() ? '—' : $workout->distance.' km' }}</strong>
-                            </div>
-                            <div class="font-mono text-sm text-accent-secondary">
-                                {{ $workout->formatted_pace }}
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-
-                <!-- Mobile: Card view -->
-                <div class="md:hidden space-y-3">
-                    @foreach($recentWorkouts as $workout)
-                        <x-workout-card
-                            :workout="$workout"
-                            :editUrl="route('workouts.edit', $workout)"
-                            :deleteUrl="route('workouts.destroy', $workout)"
-                        />
-                    @endforeach
-                </div>
-            @else
-                <div class="text-center py-8 px-4 text-text-muted text-sm">
-                    No hay entrenamientos cargados todavía.
-                    <br><br>
-                    <a href="{{ route('workouts.create') }}" class="btn-secondary inline-flex">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
-                            <path d="M12 5v14M5 12h14"/>
-                        </svg>
-                        Crear primer entreno
+            <div class="grid gap-2">
+                @forelse($recentWorkouts as $workout)
+                    <a href="{{ route('workouts.edit', $workout) }}"
+                       class="block p-3 rounded-btn bg-bg-sidebar border border-border-subtle hover:border-accent-primary/30 transition-all duration-150">
+                        <div class="flex justify-between gap-3">
+                            <span class="text-sm font-medium truncate">{{ $workout->type_label }}</span>
+                            <span class="font-mono text-sm text-text-muted">
+                                {{ $workout->date->format('d/m') }}{{ $workout->start_time ? ' · '.substr($workout->start_time, 0, 5) : '' }}
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap gap-3 mt-1 font-mono text-xs text-text-muted">
+                            @unless($workout->isFunctional())
+                                <span class="text-text-main">{{ $workout->distance }} km</span>
+                                <span class="text-accent-secondary">{{ $workout->formatted_pace }}</span>
+                            @endunless
+                            @if($workout->duration)
+                                <span>{{ $workout->formatted_duration }}</span>
+                            @endif
+                            @if($workout->avg_heart_rate)
+                                <span>{{ $workout->avg_heart_rate }} ppm</span>
+                            @endif
+                            @if($workout->calories)
+                                <span>{{ $workout->calories }} kcal</span>
+                            @endif
+                            @if($workout->cadence)
+                                <span>{{ $workout->cadence }} pasos/min</span>
+                            @endif
+                        </div>
                     </a>
-                </div>
-            @endif
+                @empty
+                    <div class="text-center py-8 px-4 text-text-muted text-sm">
+                        No hay entrenamientos completados todavía.
+                        <a href="{{ route('workouts.create') }}" class="text-accent-secondary block mt-2">Cargar el primero</a>
+                    </div>
+                @endforelse
+            </div>
         </x-card>
 
         <!-- Right Panel -->
         <div class="flex flex-col gap-6">
+            <x-card title="Próxima carrera">
+                @if($nextRace)
+                    <div class="p-3 rounded-btn bg-bg-sidebar border border-border-subtle">
+                        <div class="text-sm font-medium">{{ $nextRace->name }}</div>
+                        <div class="text-xs text-text-muted mt-1">
+                            {{ $nextRace->date->format('d/m/Y') }} · {{ $nextRace->distance_label }} · en {{ (int) ceil($nextRace->days_until) }} días
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('races.create') }}" class="text-sm text-accent-secondary">Agregar una carrera</a>
+                @endif
+            </x-card>
+
             <!-- Active Goals -->
             <x-card title="Objetivos Activos" :subtitle="$activeGoals->count() . ' objetivo(s)'">
                 <x-slot:headerAction>
@@ -246,21 +213,6 @@
                 @endif
             </x-card>
 
-            <!-- Summary -->
-            <x-card title="Resumen" subtitle="Estadísticas generales">
-                <div class="grid gap-3">
-                    <div class="p-3 rounded-btn bg-bg-sidebar border border-border-subtle">
-                        <div class="text-xs text-text-muted mb-1">Total entrenamientos</div>
-                        <div class="text-xl font-semibold">{{ auth()->user()->workouts()->completed()->count() }}</div>
-                    </div>
-                    <div class="p-3 rounded-btn bg-bg-sidebar border border-border-subtle">
-                        <div class="text-xs text-text-muted mb-1">Total kilómetros</div>
-                        <div class="text-xl font-semibold font-mono">
-                            {{ number_format(auth()->user()->workouts()->completed()->sum('distance'), 1) }} km
-                        </div>
-                    </div>
-                </div>
-            </x-card>
         </div>
     </section>
 </x-app-layout>

@@ -1,22 +1,43 @@
-@props(['health'])
+@props(['health', 'agenda'])
 
 @php
-    $alert = $health['alerts']->first();
-    $nextAppointment = $health['upcomingAppointments']->first();
+    $alerts = $health['alerts'];
+    $isEmpty = $alerts->isEmpty() && $agenda['appointments']->isEmpty() && $agenda['tasks']->isEmpty();
 @endphp
 
-<a href="{{ route('medical.index') }}"
-   data-health-strip
-   class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-card border text-sm transition-colors
-          {{ $alert ? ($alert->isExpired() ? 'bg-red-500/10 border-red-500/30 text-red-400' : 'bg-amber-400/10 border-amber-400/30 text-amber-400') : 'bg-bg-card border-border-subtle text-text-muted hover:text-text-main' }}">
-    <span>
-        @if($alert)
-            {{ $alert->type->label() }}: {{ $alert->isExpired() ? 'venció' : 'vence' }} el {{ $alert->expires_at->format('d/m/Y') }}
-        @elseif($nextAppointment)
-            Próximo turno: {{ $nextAppointment->title() }}, {{ $nextAppointment->scheduled_at->format('d/m H:i') }}
-        @else
-            Salud: {{ $health['totals']['documents'] }} {{ $health['totals']['documents'] === 1 ? 'estudio guardado' : 'estudios guardados' }}, sin vencimientos cercanos
-        @endif
-    </span>
-    <span class="text-xs">Ver salud →</span>
-</a>
+<div data-health-strip class="card p-4 mb-6">
+    <div class="flex justify-between items-center gap-3">
+        <span class="card-title">Salud este mes</span>
+        <a href="{{ route('medical.index') }}" class="text-sm text-accent-secondary">Ver salud →</a>
+    </div>
+
+    @if($isEmpty)
+        <div class="text-sm text-text-muted mt-2">Sin turnos, pendientes ni vencimientos cercanos.</div>
+    @else
+        <div class="grid gap-2 mt-3 text-sm">
+            @foreach($alerts as $alert)
+                <div class="{{ $alert->isExpired() ? 'text-red-400' : 'text-amber-400' }}">
+                    {{ $alert->type->label() }}: {{ $alert->isExpired() ? 'venció' : 'vence' }} el {{ $alert->expires_at->format('d/m/Y') }}
+                </div>
+            @endforeach
+
+            @foreach($agenda['appointments'] as $appointment)
+                <div class="flex flex-wrap justify-between gap-2">
+                    <span>{{ $appointment->title() }}</span>
+                    <span class="text-text-muted">
+                        {{ $appointment->scheduled_at->format('d/m H:i') }} · {{ $appointment->isAwaitingFollowUp() ? 'Falta registrar cómo fue' : $appointment->status->label() }}
+                    </span>
+                </div>
+            @endforeach
+
+            @foreach($agenda['tasks'] as $task)
+                <div class="flex flex-wrap justify-between gap-2">
+                    <span>Pendiente: {{ $task->description }}</span>
+                    @if($task->due_date)
+                        <span class="{{ $task->isOverdue() ? 'text-red-400' : 'text-text-muted' }}">{{ $task->due_date->format('d/m') }}</span>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    @endif
+</div>

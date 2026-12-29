@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\AppointmentStatus;
 use App\Enums\MedicalDocumentType;
 use App\Models\MedicalAppointment;
+use App\Models\MedicalAppointmentTask;
 use App\Models\MedicalDocument;
 use App\Models\MedicalOrder;
 use App\Models\User;
@@ -52,6 +54,33 @@ class HealthSummaryService
                 'orders' => $user->medicalOrders()->count(),
                 'doctors' => $user->doctors()->count(),
             ],
+        ];
+    }
+
+    /**
+     * Turnos del mes (o de los próximos 30 días) y pendientes que vencen en ese lapso o ya vencieron.
+     *
+     * @return array{appointments: Collection<int, MedicalAppointment>, tasks: Collection<int, MedicalAppointmentTask>}
+     */
+    public function agenda(User $user): array
+    {
+        $now = MedicalAppointment::localNow();
+        $from = $now->copy()->startOfMonth();
+        $to = $now->copy()->endOfMonth()->max($now->copy()->addDays(30)->endOfDay());
+
+        return [
+            'appointments' => $user->medicalAppointments()
+                ->where('status', '!=', AppointmentStatus::Cancelled)
+                ->whereBetween('scheduled_at', [$from, $to])
+                ->with('doctor')
+                ->orderBy('scheduled_at')
+                ->get(),
+            'tasks' => MedicalAppointmentTask::query()
+                ->whereHas('appointment', fn ($query) => $query->where('user_id', $user->id))
+                ->whereNull('completed_at')
+                ->where(fn ($query) => $query->whereNull('due_date')->orWhereDate('due_date', '<=', $to))
+                ->orderBy('due_date')
+                ->get(),
         ];
     }
 

@@ -7,7 +7,6 @@ use App\Models\Shoe;
 use App\Services\HealthSummaryService;
 use App\Services\MetricsService;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
@@ -27,35 +26,29 @@ class DashboardController extends Controller
             return view('dashboard-health', compact('health'));
         }
 
-        $cacheKey = "dashboard_data_user_{$user->id}_week_".now()->weekOfYear();
-        $cacheTTL = now()->addMinutes(5);
+        $today = today();
 
-        $dashboardData = Cache::remember($cacheKey, $cacheTTL, function () use ($user) {
-            // Métricas de la semana usando el service
-            $weekStats = $this->metricsService->getWeeklyMetrics($user);
+        $dashboardData = [
+            'week' => $this->metricsService->getPeriodSummary($user, $today->copy()->startOfWeek(), $today),
+            'previousWeek' => $this->metricsService->getPeriodSummary($user, $today->copy()->subWeek()->startOfWeek(), $today->copy()->subWeek()),
+            'month' => $this->metricsService->getPeriodSummary($user, $today->copy()->startOfMonth(), $today),
+            'previousMonth' => $this->metricsService->getPeriodSummary($user, $today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()),
+            'recentWorkouts' => $user->workouts()->completed()->orderByDesc('date')->orderByDesc('start_time')->limit(5)->get(),
+            'nextRace' => $user->races()->upcoming()->first(),
+            'activeGoals' => $user->goals()->with('race')->active()->limit(3)->get(),
+            'agenda' => $this->healthSummary->agenda($user),
+        ];
 
-            // Últimos 5 entrenamientos (with eager loading)
-            $recentWorkouts = $this->metricsService->getRecentWorkouts($user, 5);
-
-            // Próxima carrera
-            $nextRace = $user->races()->upcoming()->first();
-
-            // Objetivos activos (with eager loading for race relationship)
-            $activeGoals = $user->goals()->with('race')->active()->limit(3)->get();
-
-            // Estadísticas de cumplimiento de la semana
-            $weeklyCompletion = [
-                'planned' => $user->workouts()->thisWeekPlanned()->count(),
-                'completed' => $user->workouts()->thisWeekCompleted()->count(),
-                'skipped' => $user->workouts()->thisWeek()->skipped()->count(),
-            ];
-            $weeklyCompletion['total'] = $weeklyCompletion['planned'] + $weeklyCompletion['completed'];
-            $weeklyCompletion['percentage'] = $weeklyCompletion['total'] > 0
-                ? round(($weeklyCompletion['completed'] / $weeklyCompletion['total']) * 100)
-                : 0;
-
-            return compact('weekStats', 'recentWorkouts', 'nextRace', 'activeGoals', 'weeklyCompletion');
-        });
+        $weeklyCompletion = [
+            'planned' => $user->workouts()->thisWeekPlanned()->count(),
+            'completed' => $user->workouts()->thisWeekCompleted()->count(),
+            'skipped' => $user->workouts()->thisWeek()->skipped()->count(),
+        ];
+        $weeklyCompletion['total'] = $weeklyCompletion['planned'] + $weeklyCompletion['completed'];
+        $weeklyCompletion['percentage'] = $weeklyCompletion['total'] > 0
+            ? round(($weeklyCompletion['completed'] / $weeklyCompletion['total']) * 100)
+            : 0;
+        $dashboardData['weeklyCompletion'] = $weeklyCompletion;
 
         $dashboardData['shoesNeedingAttention'] = $user->shoes()
             ->active()

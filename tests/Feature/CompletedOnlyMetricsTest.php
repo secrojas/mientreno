@@ -59,7 +59,7 @@ class CompletedOnlyMetricsTest extends TestCase
         $response = $this->actingAs($user)->get(route('dashboard'));
 
         $response->assertOk();
-        $response->assertSeeInOrder(['Total entrenamientos', '>1<', 'Total kilómetros', '10.0 km'], false);
+        $response->assertViewHas('month', fn (array $month) => $month['sessions'] === 1 && $month['distance'] === 10.0);
     }
 
     public function test_workout_form_keeps_duration_after_a_validation_error(): void

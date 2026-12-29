@@ -25,6 +25,34 @@ class MetricsService
     }
 
     /**
+     * Resumen de los entrenamientos completados entre dos fechas, ambas incluidas.
+     *
+     * @return array{distance: float, duration: int, sessions: int, running: int, functional: int, calories: int, pace: ?int}
+     */
+    public function getPeriodSummary(User $user, Carbon $from, Carbon $to): array
+    {
+        $workouts = $user->workouts()
+            ->completed()
+            ->whereDate('date', '>=', $from)
+            ->whereDate('date', '<=', $to)
+            ->get();
+
+        $functional = $workouts->filter->isFunctional()->count();
+        $timedRuns = $workouts->where('distance', '>', 0)->where('duration', '>', 0);
+        $timedDistance = (float) $timedRuns->sum('distance');
+
+        return [
+            'distance' => (float) $workouts->sum('distance'),
+            'duration' => (int) $workouts->sum('duration'),
+            'sessions' => $workouts->count(),
+            'running' => $workouts->count() - $functional,
+            'functional' => $functional,
+            'calories' => (int) $workouts->sum('calories'),
+            'pace' => $timedDistance > 0 ? (int) round($timedRuns->sum('duration') / $timedDistance) : null,
+        ];
+    }
+
+    /**
      * Obtener métricas mensuales de un usuario
      * Solo cuenta workouts completados (excluye planned y skipped)
      */
@@ -90,14 +118,14 @@ class MetricsService
      */
     public function formatPace(?int $paceInSeconds): string
     {
-        if (!$paceInSeconds) {
+        if (! $paceInSeconds) {
             return '–';
         }
 
         $minutes = floor($paceInSeconds / 60);
         $seconds = $paceInSeconds % 60;
 
-        return sprintf("%d:%02d", $minutes, $seconds);
+        return sprintf('%d:%02d', $minutes, $seconds);
     }
 
     /**
@@ -131,7 +159,7 @@ class MetricsService
             ->orderBy('date', 'desc')
             ->get()
             ->pluck('date')
-            ->map(fn($date) => $date->format('Y-m-d'))
+            ->map(fn ($date) => $date->format('Y-m-d'))
             ->unique();
 
         $streak = 0;
