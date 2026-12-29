@@ -251,12 +251,12 @@
                 <div class="grid gap-3">
                     <div class="p-3 rounded-btn bg-bg-sidebar border border-border-subtle">
                         <div class="text-xs text-text-muted mb-1">Total entrenamientos</div>
-                        <div class="text-xl font-semibold">{{ auth()->user()->workouts()->count() }}</div>
+                        <div class="text-xl font-semibold">{{ auth()->user()->workouts()->completed()->count() }}</div>
                     </div>
                     <div class="p-3 rounded-btn bg-bg-sidebar border border-border-subtle">
                         <div class="text-xs text-text-muted mb-1">Total kilómetros</div>
                         <div class="text-xl font-semibold font-mono">
-                            {{ number_format(auth()->user()->workouts()->sum('distance'), 1) }} km
+                            {{ number_format(auth()->user()->workouts()->completed()->sum('distance'), 1) }} km
                         </div>
                     </div>
                 </div>

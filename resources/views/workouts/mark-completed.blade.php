@@ -1,3 +1,7 @@
+@php
+    $oldDuration = (int) old('duration', 0);
+@endphp
+
 <x-app-layout>
     <div class="max-w-3xl">
         <div class="mb-6">
@@ -55,24 +59,24 @@
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <input id="hours" type="number" min="0" max="23"
-                                   value="{{ old('hours', 0) }}" placeholder="HH"
+                                   value="{{ intdiv($oldDuration, 3600) }}" placeholder="HH"
                                    class="form-input text-center">
                             <div class="text-xs text-text-muted text-center mt-1">horas</div>
                         </div>
                         <div>
                             <input id="minutes" type="number" min="0" max="59"
-                                   value="{{ old('minutes', 0) }}" placeholder="MM"
+                                   value="{{ intdiv($oldDuration % 3600, 60) }}" placeholder="MM"
                                    class="form-input text-center">
                             <div class="text-xs text-text-muted text-center mt-1">minutos</div>
                         </div>
                         <div>
                             <input id="seconds" type="number" min="0" max="59"
-                                   value="{{ old('seconds', 0) }}" placeholder="SS"
+                                   value="{{ $oldDuration % 60 }}" placeholder="SS"
                                    class="form-input text-center">
                             <div class="text-xs text-text-muted text-center mt-1">segundos</div>
                         </div>
                     </div>
-                    <input type="hidden" id="duration" name="duration" value="{{ old('duration', 0) }}">
+                    <input type="hidden" id="duration" name="duration" value="{{ $oldDuration }}">
                 </div>
             </div>
 

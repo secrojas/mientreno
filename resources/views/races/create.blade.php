@@ -33,15 +33,13 @@
                         <!-- Distancia -->
                         <div>
                             <label class="form-label">Distancia (km) *</label>
-                            <select name="distance" required class="form-select">
-                                <option value="">Seleccionar...</option>
+                            <input type="number" name="distance" value="{{ old('distance') }}" required step="0.01" min="0.1" max="999"
+                                list="common-distances" class="form-input" placeholder="10">
+                            <datalist id="common-distances">
                                 @foreach($commonDistances as $value => $label)
-                                    <option value="{{ $value }}" {{ old('distance') == $value ? 'selected' : '' }}>
-                                        {{ $label }}
-                                    </option>
+                                    <option value="{{ $value }}">{{ $label }}</option>
                                 @endforeach
-                                <option value="custom">Otra distancia</option>
-                            </select>
+                            </datalist>
                             @error('distance')
                                 <span class="text-xs text-accent-primary">{{ $message }}</span>
                             @enderror

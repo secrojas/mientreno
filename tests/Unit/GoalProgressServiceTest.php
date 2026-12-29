@@ -21,7 +21,7 @@ class GoalProgressServiceTest extends TestCase
     {
         parent::setUp();
         $this->artisan('migrate:fresh');
-        $this->service = new GoalProgressService();
+        $this->service = new GoalProgressService;
     }
 
     public function test_calculate_race_progress_without_race_id_returns_zero()
@@ -70,6 +70,7 @@ class GoalProgressServiceTest extends TestCase
             'race_id' => $race->id,
             'type' => 'race',
             'duration' => 6900, // 1h 55m (mejor que 2h)
+            'status' => 'completed',
             'date' => Carbon::today(),
         ]);
 
@@ -95,6 +96,7 @@ class GoalProgressServiceTest extends TestCase
             'race_id' => $race->id,
             'type' => 'race',
             'duration' => 8000, // 2h 13m (peor que 2h)
+            'status' => 'completed',
             'date' => Carbon::today(),
         ]);
 

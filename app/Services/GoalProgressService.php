@@ -13,7 +13,7 @@ class GoalProgressService
      */
     public function calculateProgress(Goal $goal): array
     {
-        return match($goal->type) {
+        return match ($goal->type) {
             'race' => $this->calculateRaceProgress($goal),
             'distance' => $this->calculateDistanceProgress($goal),
             'pace' => $this->calculatePaceProgress($goal),
@@ -28,18 +28,19 @@ class GoalProgressService
      */
     protected function calculateRaceProgress(Goal $goal): array
     {
-        if (!$goal->race_id) {
+        if (! $goal->race_id) {
             return ['current_value' => 0, 'percentage' => 0];
         }
 
         // Buscar workouts de tipo "race" vinculados a esta carrera
         $raceWorkout = $goal->user->workouts()
+            ->completed()
             ->where('race_id', $goal->race_id)
             ->where('type', 'race')
             ->orderBy('date', 'desc')
             ->first();
 
-        if (!$raceWorkout) {
+        if (! $raceWorkout) {
             return ['current_value' => 0, 'percentage' => 0];
         }
 
@@ -76,6 +77,7 @@ class GoalProgressService
 
         // Sumar distancia total en el período
         $currentDistance = $goal->user->workouts()
+            ->completed()
             ->whereBetween('date', [$startDate, $endDate])
             ->sum('distance');
 
@@ -99,6 +101,7 @@ class GoalProgressService
 
         // Obtener los últimos 5 workouts para calcular el pace promedio
         $recentWorkouts = $goal->user->workouts()
+            ->completed()
             ->whereNotNull('avg_pace')
             ->where('avg_pace', '>', 0)
             ->orderBy('date', 'desc')
@@ -143,6 +146,7 @@ class GoalProgressService
 
         // Contar sesiones en el período
         $currentSessions = $goal->user->workouts()
+            ->completed()
             ->whereBetween('date', [$startDate, $endDate])
             ->count();
 
@@ -161,7 +165,7 @@ class GoalProgressService
      */
     protected function getStartDateForPeriod(string $period): Carbon
     {
-        return match($period) {
+        return match ($period) {
             'week' => now()->startOfWeek(),
             'month' => now()->startOfMonth(),
             'year' => now()->startOfYear(),
