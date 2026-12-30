@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Contracts\WorkoutImageReader;
 use App\Models\Goal;
 use App\Models\Race;
 use App\Models\Workout;
 use App\Observers\GoalObserver;
 use App\Observers\RaceObserver;
 use App\Observers\WorkoutObserver;
+use App\Services\GeminiWorkoutImageReader;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -17,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(WorkoutImageReader::class, GeminiWorkoutImageReader::class);
     }
 
     /**
